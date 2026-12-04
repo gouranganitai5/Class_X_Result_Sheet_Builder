@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Student Result Sheet Builder</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f3f6fb;--cd:#fff;--tx:#1c2433;--ac:#3563c9;--ac2:#e3ebfa;--bd:#d3dbe8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-th=mint]{--bg:#f0f9f4;--ac:#1c8558;--ac2:#daf2e6;--bd:#cde3d8}
+:root[data-th=rose]{--bg:#fdf2f5;--ac:#c13b60;--ac2:#fadfe7;--bd:#efd1d9}
+:root[data-th=amber]{--bg:#fff9ee;--ac:#a96a00;--ac2:#fcebc6;--bd:#ecdbb6}
+:root[data-th=lavender]{--bg:#f6f2fd;--ac:#6848c2;--ac2:#e7defa;--bd:#dbd2ee}
+html,body{height:100%}body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:5;background:var(--cd);border-bottom:1px solid var(--bd)}
+header h1{font-size:16px;margin:0;padding:10px 12px 4px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px 8px 8px;scrollbar-width:none}
+nav button{flex:none}
+.b{font:inherit;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:8px;padding:8px 12px;min-height:38px;cursor:pointer;transition:background .15s,transform .1s}
+.b:active{transform:scale(.97)}.b.on,.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}.b.d{color:#b42318}
+main{padding:10px;max-width:1200px;margin:0 auto;animation:fade .25s}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#556}
+label.i{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--tx)}
+input,select{font:inherit;padding:7px;border:1px solid var(--bd);border-radius:6px;background:#fff;color:var(--tx);min-width:0;max-width:100%}
+input[type=number]{width:84px}input[type=color]{padding:1px;width:44px;height:34px}input[type=checkbox]{width:18px;height:18px}
+.tw{overflow:auto;max-height:68vh;border:1px solid var(--bd);border-radius:8px;background:#fff}
+table.m{border-collapse:collapse;font-size:12px}table.m th,table.m td{border:1px solid #8a93a3;padding:4px 6px;white-space:nowrap;text-align:center}
+table.m th{background:var(--ac2)}table.m td.l{text-align:left}.ce{cursor:pointer}.ce:hover,.ce:active{background:var(--ac2)}
+.warn{color:#b42318;font-size:13px}.mut{color:#667;font-size:12px}
+#modal .ov{position:fixed;inset:0;background:#0006;z-index:20;display:flex;justify-content:center;align-items:flex-start;padding:6vh 10px 10px;overflow:auto;animation:fade .15s}
+.md{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:460px;max-height:88dvh;overflow:auto;animation:pop .2s}
+.md h3{margin:0 0 4px}.md textarea{width:100%;height:220px;font:12px monospace}.md label input{width:100%}.rr{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:6px 0;border-bottom:1px solid var(--bd)}.rr b,.rr i{grid-column:1/-1}.rr i{font-style:normal;font-size:12px;color:#556}.rr span{display:flex;gap:3px}.rr input{width:100%}.ab{padding:0 10px;min-height:34px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:8px;z-index:30;animation:pop .2s;max-width:90vw}
+#pvw{overflow:auto;background:#aab3c2;border-radius:8px;padding:8px;max-height:75vh}
+.pg{background:#fff;color:#000;margin:0 auto 10px;box-shadow:0 2px 8px #0005;overflow:hidden;font-family:Arial,sans-serif}
+.pg table{table-layout:fixed;border-collapse:collapse}
+.pg td,.pg th{border:.25mm solid #000;padding:.2mm .5mm;white-space:normal;overflow-wrap:anywhere;word-break:break-word;vertical-align:middle;text-align:center;line-height:1.15}.pg .bl{display:flex;align-items:flex-start}
+.pg td.l{text-align:left}.pg td.sp,.pg th.sp{border:0!important;background:none!important}
+#print{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body>*:not(#print){display:none!important}#print{display:block}.pg{margin:0;box-shadow:none;break-after:page;height:calc(var(--h) - .8mm)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg:last-child{break-after:auto}}
+</style><style id="pst"></style><style id="mist">
+#modal .md.wide{max-width:920px}.md select{max-width:100%}.md details{margin:6px 0}.md summary{cursor:pointer;padding:4px 0}
+.mr{display:grid;grid-template-columns:1fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--bd);overflow-wrap:anywhere}.mr select{width:100%;min-height:42px;font-size:16px}
+@media(min-width:640px){.mr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.bd{display:inline-block;font-size:11px;border-radius:10px;padding:1px 8px;background:var(--ac2);transition:background .15s}.bd.ok{background:#d8f3e2}.bd.man{background:#dbe7ff}.bd.calc,.bd.sk{background:#eee;color:#555}.bd.no{background:#fde8c8}
+.md ul{padding-left:18px;margin:6px 0}.md li{margin:3px 0}.md input[type=radio]{width:18px;height:18px;flex:none}.md .card{margin:8px 0}
+</style>
+</head><body>
+<header><h1>Student Result Sheet Builder</h1><nav id="nav"></nav></header>
+<main id="main"></main><div id="modal"></div><div id="print"></div>
+<input type="file" id="xl" multiple accept=".xls,.xlsx" hidden><input type="file" id="jf" accept=".json,application/json" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>v===''||v==null?null:+v,fmt=n=>n==null?'':n==='-'?'-':+(+n).toFixed(2),ab=v=>String(v??'').trim()==='-';
+const DEF=[["AA",90,"Outstanding"],["A+",80,"Excellent"],["A",60,"Very Good"],["B+",45,"Good"],["B",35,"Satisfactory"],["C",25,"Marginal"],["D",0,"Disqualified"]];
+const hd=(text,size,show)=>({id:uid(),text,size,bold:1,italic:0,ul:0,align:'center',color:'#000000',bg:'#ffffff',font:'Arial',show});
+const mk=()=>({v:1,theme:'sky',tab:'sheet',decimals:0,zoom:0,
+headers:[hd('SUNDARAR HIGH SCHOOL (H.S.)',25,1),hd('Please add text',20,1),hd('',18,0)],
+subjects:['BENGALI','ENGLISH','MATH','PHY Sc','LIFE Sc','GEOGRAPHY','HISTORY'].map(n=>({id:uid(),name:n,mw:90,mp:10})),
+students:[],results:{},scale:DEF.map(([g,m,d])=>({g,m,d})),
+filt:{dOn:1,dMax:2,pOn:1,pOff:[],wOn:0,wOff:[],cOn:0,cReq:[]},
+custom:[],gc:1,hl:1,hlc:'#ffd9d9',tbl:{hbg:'#d9ddd9',fs:8,rowH:7,hdrH:7},bld:{heads:['SL No','Name','Result'],fs:11,rowH:8,hf:{fs:11,b:1,i:0,c:'#000000',al:'center',bg:'#d9ddd9'},cf:[{al:'center',b:0,i:0,c:'#000000'},{al:'left',b:0,i:0,c:'#000000'},{al:'left',b:0,i:0,c:'#000000'}]},exh:['SL No','Roll No','Name','Reason'],
+pg:{o:'L',mt:10,mb:10,ml:10,mr:10,rh:1,rt:1,rep:1,sep:8}});
+let S,pv={k:'main'},cur={i:0,j:0},imp=null,askF=null;
+const isO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+function dm(d,x){if(Array.isArray(d))return Array.isArray(x)?x:d;if(isO(d)){const r={},xo=isO(x)?x:{};for(const k of new Set([...Object.keys(d),...Object.keys(xo)]))r[k]=k in d?(k in xo?dm(d[k],xo[k]):d[k]):xo[k];return r}return x===undefined||x===null||typeof x!==typeof d?d:x}
+function fix(T=S){const d=mk();T.rf=(Array.isArray(T.rf)?T.rf:[]).filter(r=>r&&Number.isFinite(+r.a)&&Number.isFinite(+r.z)).map(r=>({a:+r.a,z:+r.z,fs:Math.max(1,+r.fs||11),c:/^#[0-9a-f]{6}$/i.test(r.c)?r.c:'#000000',b:r.b?1:0,i:r.i?1:0,al:['left','center','right'].includes(r.al)?r.al:'center'}));T.bld=Object.assign({},d.bld,T.bld);T.bld.hf=Object.assign({},d.bld.hf,T.bld.hf);T.bld.cf=Array.isArray(T.bld.cf)&&T.bld.cf.length===3?T.bld.cf.map((c,i)=>Object.assign({},d.bld.cf[i],c)):d.bld.cf;if(!Array.isArray(T.bld.heads)||T.bld.heads.length!==3)T.bld.heads=d.bld.heads;if(!Array.isArray(T.exh)||T.exh.length!==4)T.exh=d.exh;if(!String(T.exh[0]).trim())T.exh[0]='SL No'}
+const envelope=()=>({app:'StudentResultSheetBuilder',version:2,exportedAt:new Date().toISOString(),state:S,view:{preview:pv.k}});
+function norm(raw){const w=[];let o=raw,pvk;
+if(isO(o)&&o.app==='StudentResultSheetBuilder'){if(!isO(o.state))return{e:'The file contains no saved state.'};pvk=o.view&&o.view.preview;o=o.state}
+if(!isO(o)||!Array.isArray(o.students)||!Array.isArray(o.subjects)||!Array.isArray(o.headers)||!Array.isArray(o.scale))return{e:'This is not a Result Sheet Builder file: students, subjects, headings or grading scale are missing.'};
+const D=mk(),ids=new Set(),nid=x=>{x=String(x??'');if(!x||ids.has(x)){x=uid();w.push('Missing or duplicate internal IDs were repaired.')}ids.add(x);return x},n0=(v,d)=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(+v)?+v:d;
+const subjects=o.subjects.map(b=>({id:nid(b&&b.id),name:String((b&&b.name)??''),mw:Math.max(0,n0(b&&b.mw,90)),mp:Math.max(0,n0(b&&b.mp,10))})),sid=new Set(subjects.map(b=>b.id));
+const custom=(Array.isArray(o.custom)?o.custom:[]).map(c=>({id:nid(c&&c.id),name:String((c&&c.name)??''),subs:(Array.isArray(c&&c.subs)?c.subs:[]).map(u=>({id:nid(u&&u.id),name:String((u&&u.name)??''),type:['num','text','calc','grade'].includes(u&&u.type)?u.type:'num',gt:u&&u.gt?1:0,f:Array.isArray(u&&u.f)?u.f.map(t=>({op:['+','-','*','/'].includes(t&&t.op)?t.op:'+',r:String((t&&t.r)??''),v:n0(t&&t.v,0),lb:Math.min(3,Math.max(0,n0(t&&t.lb,0)|0)),rb:Math.min(3,Math.max(0,n0(t&&t.rb,0)|0))})):[],src:String((u&&u.src)??''),max:Math.max(1,n0(u&&u.max,100)),cd:u&&u.cd===0?0:1}))}));
+const students=o.students.map(s=>{s=isO(s)?s:{};const m={},c={};if(isO(s.m))for(const k in s.m){const x=s.m[k];if(isO(x))m[k]={wr:String(x.wr??''),pr:String(x.pr??'')}}if(isO(s.c))for(const k in s.c)c[k]=String(s.c[k]??'');return{id:nid(s.id),roll:String(s.roll??''),name:String(s.name??''),m,c}});
+const scale=o.scale.map(g=>({g:String((g&&g.g)??''),m:n0(g&&g.m,NaN),d:String((g&&g.d)??'')}));if(scale.length<2||scale.some(g=>!g.g||isNaN(g.m)))return{e:'The grading scale in this file is invalid.'};
+const headers=o.headers.map(h=>({...hd('',18,1),...(isO(h)?h:{}),id:nid(h&&h.id)})),stu=new Set(students.map(s=>s.id)),results={};
+if(isO(o.results))for(const k in o.results){if(stu.has(k))results[k]=String(o.results[k]??'');else w.push('Result values for students not in the file were skipped.')}
+const r=dm(D,{...o,subjects,custom,students,scale,headers,results});
+r.filt.pOff=(Array.isArray(r.filt.pOff)?r.filt.pOff:[]).filter(x=>sid.has(x));r.filt.wOff=(Array.isArray(r.filt.wOff)?r.filt.wOff:[]).filter(x=>sid.has(x));r.filt.cReq=(Array.isArray(r.filt.cReq)?r.filt.cReq:[]).filter(x=>custom.some(c=>c.subs.some(u=>u.id===x)));r.filt.dMax=Math.max(1,n0(r.filt.dMax,2));
+r.pg.o=r.pg.o==='P'?'P':'L';['mt','mb','ml','mr','sep'].forEach(k=>r.pg[k]=Math.max(0,n0(r.pg[k],D.pg[k])));
+if(!['sky','mint','rose','amber','lavender'].includes(r.theme))r.theme='sky';if(!TABS.some(t=>t[0]===r.tab))r.tab='sheet';
+['hbg'].forEach(k=>{if(typeof r.tbl[k]!=='string')r.tbl[k]=D.tbl[k]});['fs','rowH','hdrH'].forEach(k=>{r.tbl[k]=Math.max(1,n0(r.tbl[k],D.tbl[k]))});
+r.bld.fs=Math.max(1,n0(r.bld.fs,11));r.bld.rowH=Math.max(1,n0(r.bld.rowH,8));
+fix(r);return{state:r,w:[...new Set(w)],pvk}}
+let imp2=null;
+function jsonIn(t){let o;try{o=JSON.parse(t)}catch(e){return toast('That is not valid JSON.')}const n=norm(o);
+if(n.e){modal(`<h3>Cannot import</h3><p class=warn>${esc(n.e)}</p><div class=row><button class=b data-a=close>Close</button></div>`);return}
+imp2=n;const x=n.state;modal(`<h3>Import ready</h3><p>${x.students.length} students · ${x.subjects.length} subjects · ${x.custom.length} custom columns · ${x.headers.length} heading rows · ${x.scale.length} grades</p>${n.w.length?`<p class=warn>${n.w.map(esc).join('<br>')}</p>`:''}<p>Importing replaces all current data.</p><div class=row><button class=b data-a=close>Cancel Import</button><button class="b p" data-a=jreplace>Replace Current Data</button></div>`)}
+function load(){try{const j=localStorage.getItem('srsb');if(j){const n=norm(JSON.parse(j));if(n.state){S=n.state;return}}}catch(e){}S=mk()}
+let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('srsb',JSON.stringify(S))}catch(e){}},300)}
+const get=p=>p.split('.').reduce((o,k)=>o[k],S);
+const set=(p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v};
+const I=(p,t='text',a='')=>t==='checkbox'?`<input type=checkbox data-p="${p}" ${get(p)?'checked':''} ${a}>`:`<input type="${t}" data-p="${p}" value="${esc(get(p))}" ${a}>`;
+const SEL=(p,o)=>`<select data-p="${p}">${o.map(([v,l])=>`<option value="${v}" ${v==get(p)?'selected':''}>${l}</option>`).join('')}</select>`;
+const toast=m=>{$('#toast')?.remove();const d=document.createElement('div');d.id='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),3200)};
+const modal=h=>$('#modal').innerHTML=`<div class=ov><div class=md>${h}</div></div>`,closeM=()=>$('#modal').innerHTML='';
+const ask=(m,f,y='Confirm')=>{askF=f;modal(`<p>${m}</p><div class=row><button class=b data-a=close>Cancel</button><button class="b p" data-a=yes>${y}</button></div>`)};
+const mv=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
+/* ---- calculations ---- */
+const allD=t=>t.c.length>0&&t.c.every(r=>r.t!=null&&r.g===lowG());
+const lowG=()=>[...S.scale].sort((a,b)=>a.m-b.m)[0].g;
+const GP=['#0b7a3b','#2f9e44','#1c7ed6','#3b5bdb','#b8860b','#e8590c','#d00000'];
+function gcol(g){const a=[...S.scale].sort((x,y)=>y.m-x.m),i=a.findIndex(x=>x.g===g);return i<0?'#000':a.length<2?GP[6]:GP[Math.round(i/(a.length-1)*6)]}
+const gst=g=>S.gc&&g?`color:${gcol(g)};font-weight:bold`:'';
+const findU=id=>{for(const c of S.custom)for(const u of c.subs)if(u.id===id)return u};
+function rv(s,ref,seen=[]){if(!ref)return null;if(ref[0]==='s'){const b=S.subjects.find(x=>x.id===ref.slice(2));return b?sc(s,b).t:null}const u=findU(ref.slice(2));if(!u||seen.includes(u.id))return null;
+if(u.type==='num'){const r=(s.c||{})[u.id];return r===''||r==null||isNaN(+r)?null:+r}
+if(u.type==='calc')return evalF(s,u,[...seen,u.id]);return null}
+function evalF(s,u,seen){const T=[];let bad=false,any=false,pos=0;
+(u.f||[]).forEach((x,k)=>{const op=x.op||'+';if(k===0){if(op==='-')T.push({n:0},{o:'-'})}else T.push({o:op});for(let q=0;q<(x.lb|0);q++)T.push({p:'('});T.push({r:x.r,n:+x.v||0});for(let q=0;q<(x.rb|0);q++)T.push({p:')'})});
+if(!T.length)return null;
+const F=()=>{const t=T[pos];if(!t)return 0;pos++;if(t.p==='('){const v=E();if(T[pos]&&T[pos].p===')')pos++;return v}if(t.r!==undefined){if(t.r==='#')return t.n;const v=rv(s,t.r,seen);if(v!=null)any=true;return v==null?0:v}return 0},
+M=()=>{let v=F();while(T[pos]&&(T[pos].o==='*'||T[pos].o==='/')){const o=T[pos++].o,r=F();if(o==='*')v*=r;else if(r===0)bad=true;else v/=r}return v},
+E=()=>{let v=M();while(T[pos]&&(T[pos].o==='+'||T[pos].o==='-')){const o=T[pos++].o,r=M();v=o==='+'?v+r:v-r}return v};
+const v=E();return bad||!isFinite(v)||!any?null:v}
+function fText(u){const nm=r=>{if(r==='#')return'';if(!r)return'?';if(r[0]==='s'){const b=S.subjects.find(x=>x.id===r.slice(2));return b?b.name+' Total':'?'}const x=findU(r.slice(2));return x?x.name:'?'};
+return(u.f||[]).map((x,k)=>{const o=k===0?(x.op==='-'?'−':''):({'+':'+','-':'−','*':'×','/':'÷'}[x.op]||'+'),val=x.r==='#'?String(+x.v||0):nm(x.r);return(o?(k?' '+o+' ':o):'')+'('.repeat(x.lb|0)+val+')'.repeat(x.rb|0)}).join('')}
+function fBad(u){let d=0;for(const x of u.f||[]){d+=(x.lb|0)-(x.rb|0);if(d<0)return'A closing bracket comes before its opening bracket.'}if(d)return'Brackets do not match: close as many as you open.';if((u.f||[]).some(x=>!x.r))return'Choose a column or a number for every term.';return''}
+function ra(s,ref,seen=[]){if(!ref)return false;if(ref[0]==='s'){const b=S.subjects.find(x=>x.id===ref.slice(2)),m=(b&&s.m[b.id])||{};return ab(m.wr)||ab(m.pr)}const u=findU(ref.slice(2));if(!u||seen.includes(u.id))return false;
+if(u.type==='num')return ab((s.c||{})[u.id]);if(u.type==='calc')return(u.f||[]).some(x=>ra(s,x.r,[...seen,u.id]));return false}
+function gv(s,u){if(ra(s,u.src))return lowG();const v=rv(s,u.src);if(v==null)return'';const pct=Math.round(v/((+u.max)||1)*10000)/100,a=[...S.scale].sort((x,y)=>y.m-x.m);return(a.find(x=>pct>=x.m)||a[a.length-1]).g}
+const cval=(s,u)=>{if(u.type==='calc'){const v=rv(s,'u:'+u.id);return v==null?'':fmt(v)}if(u.type==='grade')return gv(s,u);const r=(s.c||{})[u.id]??'';return u.type==='num'&&r!==''&&r!=='-'&&!isNaN(+r)?fmt(+r):r};
+function dep(x,tid,seen=[]){if(!x||x.type!=='calc'||seen.includes(x.id))return false;return(x.f||[]).some(t=>t.r==='u:'+tid||(t.r.startsWith('u:')&&dep(findU(t.r.slice(2)),tid,[...seen,x.id])))}
+function subEd(i,j,u){u.f=u.f||[];if(u.max==null)u.max=100;if(u.cd==null)u.cd=1;if(u.src==null)u.src='';const P=`custom.${i}.subs.${j}`;
+const opts=k=>{const o=[['','Choose…']];if(k)o.push(['#','Number…']);S.subjects.forEach(b=>o.push(['s:'+b.id,b.name+' Total']));S.custom.forEach(c=>c.subs.forEach(x=>{if((x.type==='num'||x.type==='calc')&&x.id!==u.id&&!dep(x,u.id))o.push(['u:'+x.id,c.name+' › '+x.name])}));return o};
+let ex='';
+if(u.type==='calc'){const bd=fBad(u),BO=[[0,'—'],[1,'('],[2,'(('],[3,'(((']],BC=[[0,'—'],[1,')'],[2,'))'],[3,')))']];ex=`<div class=mut>Formula for every student. × and ÷ run before ＋ and －; use brackets to change the order.</div>${u.f.map((t,k)=>`<div class=row>${SEL(`${P}.f.${k}.lb`,BO)}${SEL(`${P}.f.${k}.op`,k?[['+','＋'],['-','－'],['*','×'],['/','÷']]:[['+','＋'],['-','－']])}${SEL(`${P}.f.${k}.r`,opts(1))}${t.r==='#'?I(`${P}.f.${k}.v`,'number','step=any'):''}${SEL(`${P}.f.${k}.rb`,BC)}<button class="b d" data-a=delterm data-i=${i} data-j=${j} data-k=${k}>✕</button></div>`).join('')}<button class=b data-a=addterm data-i=${i} data-j=${j}>➕ Add term</button>${u.f.length?`<div class=mut>= ${esc(fText(u))}</div>`:' <span class=warn>Add at least one term.</span>'}${bd&&u.f.length?`<p class=warn>${bd}</p>`:''}`}
+if(u.type==='grade')ex=`<div class=row><label>Grade from${SEL(`${P}.src`,opts())}</label><label>Maximum marks${I(`${P}.max`,'number','min=1')}</label><label class=i>${I(`${P}.cd`,'checkbox')} Count D in Total D</label></div>`;
+return`<div class=row><input style="flex:1;min-width:100px" data-p="${P}.name" value="${esc(u.name)}">${SEL(`${P}.type`,[['num','Number'],['text','Text'],['calc','Calculated'],['grade','Grade']])}${u.type==='num'||u.type==='calc'?`<label class=i>${I(`${P}.gt`,'checkbox')} In GT</label>`:''}<button class=b data-a=mvcs data-i=${i} data-j=${j} data-d=-1>↑</button><button class=b data-a=mvcs data-i=${i} data-j=${j} data-d=1>↓</button><button class="b d" data-a=delcs data-i=${i} data-j=${j}>✕</button></div>${ex?`<div style="margin:0 0 8px 10px;padding-left:8px;border-left:3px solid var(--ac2)">${ex}</div>`:''}`}
+function sc(s,b){const m=s.m[b.id]||{},aw=ab(m.wr),ap=ab(m.pr),A=aw||ap,w=aw?0:num(m.wr),p=ap?0:num(m.pr);const t=w==null&&p==null&&!A?null:(w||0)+(p||0);let g='';
+if(A)g=lowG();else if(t!=null){const pct=Math.round(t/((b.mw+b.mp)||1)*10000)/100,a=[...S.scale].sort((x,y)=>y.m-x.m);g=(a.find(x=>pct>=x.m)||a[a.length-1]).g}return{w:aw?'-':w,p:ap?'-':p,t,g}}
+function stat(s){let D=0,GT=0;const lg=lowG(),c=S.subjects.map(b=>{const r=sc(s,b);if(r.t!=null){GT+=r.t;if(r.g===lg)D++}return r});S.custom.forEach(m=>m.subs.forEach(u=>{if(u.gt&&(u.type==='num'||u.type==='calc')){const v=rv(s,'u:'+u.id);if(v!=null)GT+=v}if(u.type==='grade'&&u.cd&&gv(s,u)===lg)D++}));return{D,GT,c}}
+function elig(){const F=S.filt,out=[],ex=[],req=S.subjects.filter(x=>!F.pOff.includes(x.id)),wreq=S.subjects.filter(x=>!(F.wOff||[]).includes(x.id)),creq=S.custom.flatMap(c=>c.subs.map(u=>({u,cn:c.name}))).filter(x=>(F.cReq||[]).includes(x.u.id)),miss=v=>num(v)==null||ab(v);
+S.students.forEach((s,i)=>{const st=stat(s),r=[],k=[];if(F.dOn&&st.D>=F.dMax){r.push('Excessive D Count');k.push('d')}
+if(F.pOn){const f=req.filter(x=>(v=>num(v)==null||ab(v))((s.m[x.id]||{}).pr)).map(x=>x.name);if(f.length){r.push(f.join(', ')+' Project Not Submitted');k.push('p')}}
+if(F.wOn){const f=wreq.filter(x=>miss((s.m[x.id]||{}).wr)).map(x=>x.name);if(f.length){r.push('Absent in '+f.join(', '));k.push('w')}}
+if(F.cOn){const bl=new Set(),da=new Set();creq.forEach(x=>{const v=String(cval(s,x.u)??'').trim();if(v==='')bl.add(x.cn);else if(v==='-')da.add(x.cn)});
+if(bl.size){r.push([...bl].join(', ')+' Project Not Submitted');k.push('c')}if(da.size){r.push('Absent in '+[...da].join(', '));if(!k.includes('c'))k.push('c')}}
+(r.length?ex:out).push({s,st,i,k,r:r.join('; ')})});
+out.sort((a,b)=>a.st.D-b.st.D||b.st.GT-a.st.GT||a.i-b.i);return{out,ex}}
+/* ---- page building ---- */
+const cv=document.createElement('canvas').getContext('2d'),PX=3.7795,lh=fs=>fs*1.15*.3528;
+function lines(t,wmm,fs,bold){t=String(t??'');if(!t)return 1;cv.font=`${bold?'bold ':''}${fs*1.3333}px Arial`;const W=(wmm-1.4)*PX*.97;if(W<=4)return Math.max(1,Math.ceil(t.length/2));
+let n=0;for(const para of t.split('\n')){n++;let line='';for(const w of para.split(/\s+/)){if(!w)continue;const x=line?line+' '+w:w;if(cv.measureText(x).width<=W){line=x;continue}
+if(line){n++;line=''}let ww=w;while(cv.measureText(ww).width>W&&ww.length>1){let k=ww.length;while(k>1&&cv.measureText(ww.slice(0,k)).width>W)k--;ww=ww.slice(k);n++}line=ww}}return n}
+function autoW(heads,rows,fs,total,hf,cf){const m=[],d=[];heads.forEach((h,j)=>{let mn=0,ds=0;const chk=(t,b,i,z)=>{t=String(t??'');if(!t)return;cv.font=`${i?'italic ':''}${b?'bold ':''}${z*1.3333}px Arial`;ds=Math.max(ds,cv.measureText(t).width/PX);t.split(/\s+/).forEach(w=>{mn=Math.max(mn,cv.measureText(w).width/PX)})};chk(h,hf?hf.b:1,hf?hf.i:0,hf?hf.fs:fs);rows.forEach(r=>chk(r[j],cf?cf[j].b:0,cf?cf[j].i:0,fs));m.push(Math.max(3.5,mn+1.5));d.push(Math.max(3.5,ds+1.5))});
+const sm=m.reduce((a,b)=>a+b,0),sd=d.reduce((a,b)=>a+b,0);if(sm>=total)return m.map(x=>x*total/sm);if(sd<=total)return d.map(x=>x*total/sd);const k=(total-sm)/(sd-sm);return m.map((x,j)=>x+(d[j]-x)*k)}
+function hdrInfo(cw){let h=0;const html=S.headers.filter(x=>x.show).map(x=>{const l=lines(x.text,cw,x.size,x.bold),ht=+(l*x.size*1.25*.3528+.6).toFixed(2);h+=ht;return`<div style="min-height:${ht}mm;font:${x.italic?'italic ':''}${x.bold?'bold ':''}${x.size}pt ${x.font};line-height:1.25;text-align:${x.align};color:${x.color};background:${x.bg};text-decoration:${x.ul?'underline':'none'};overflow-wrap:anywhere;padding:.3mm 0">${esc(x.text)||'&nbsp;'}</div>`}).join('');return{html,h}}
+const th=(t,x='')=>`<th ${x} style="background:${S.tbl.hbg}">${esc(t)}</th>`;
+function mainHead(W,fs){const T=S.tbl,subs=S.subjects,cs=S.custom.filter(c=>c.subs.length),L=lh(fs),ln=(t,w)=>+(lines(t,w,fs,1)*L+.8).toFixed(2);let h1=T.hdrH,h2=T.hdrH;
+subs.forEach((b,k)=>{['WR','PR','Total','Gr'].forEach((t,q)=>{h2=Math.max(h2,ln(t,W[2+4*k+q]))});h1=Math.max(h1,ln(b.name,W[2+4*k]+W[3+4*k]+W[4+4*k]+W[5+4*k]))});
+let o=2+4*subs.length;cs.forEach(c=>{let w=0;c.subs.forEach(u=>{h2=Math.max(h2,ln(u.name,W[o]));w+=W[o];o++});h1=Math.max(h1,ln(c.name,w))});
+const e=W.length-2,need=Math.max(ln('ROLL NO',W[0]),ln('NAME',W[1]),ln('Total D',W[e]),ln('GT',W[e+1]));if(need>h1+h2)h1=+(need-h2).toFixed(2);
+return{h:h1+h2,html:`<tr style="height:${h1}mm">${th('ROLL NO','rowspan=2')}${th('NAME','rowspan=2')}${subs.map(b=>th(b.name,'colspan=4')).join('')}${cs.map(c=>th(c.name,'colspan='+c.subs.length)).join('')}${th('Total D','rowspan=2')}${th('GT','rowspan=2')}</tr><tr style="height:${h2}mm">${subs.map(()=>th('WR')+th('PR')+th('Total')+th('Gr')).join('')}${cs.flatMap(c=>c.subs).map(u=>th(u.name)).join('')}</tr>`}}
+const cst=c=>`text-align:${c.al};font-weight:${c.b?'bold':'normal'};font-style:${c.i?'italic':'normal'};color:${c.c}`;
+function simpleHead(heads,W,fs,hf){hf=hf||{fs,b:1,i:0,c:'#000000',al:'center',bg:S.tbl.hbg};const L=lh(hf.fs),h=Math.max(S.tbl.hdrH,...heads.map((t,j)=>+(lines(t,W[j],hf.fs,hf.b)*L+.8).toFixed(2))),st=`${cst(hf)};font-size:${hf.fs}pt;background:${hf.bg}`;return{h,html:`<tr style="height:${h}mm">${heads.map(t=>`<th style="${st}">${esc(t)}</th>`).join('')}</tr>`}}
+function mainSpec(){const T=S.tbl,cu=S.custom.filter(c=>c.subs.length).flatMap(c=>c.subs),ns=S.subjects.length,al={1:'l'};cu.forEach((u,k)=>{if(u.type==='text')al[2+4*ns+k]='l'});
+return{heads:['ROLL NO','NAME',...S.subjects.flatMap(()=>['WR','PR','Total','Gr']),...cu.map(u=>u.name),'Total D','GT'],
+hl:S.students.map(s=>allD(stat(s))),rows:S.students.map(s=>{const t=stat(s);return[s.roll,s.name,...t.c.flatMap(r=>[fmt(r.w),fmt(r.p),fmt(r.t),r.g]),...cu.map(u=>cval(s,u)),t.D+'-D',fmt(t.GT)]}),
+rowH:T.rowH,fs:T.fs,al,rep:0,main:1,gcols:[...S.subjects.map((_,k)=>5+4*k),...cu.map((u,k)=>u.type==='grade'?2+4*ns+k:-1).filter(x=>x>=0)]}}
+function resSpec(){const{out}=elig();return{heads:S.bld.heads,rows:out.map((o,i)=>[i+1,o.s.name,S.results[o.s.id]||'']),rcf:out.map((o,i)=>rfOf(i+1)),rowH:S.bld.rowH,fs:S.bld.fs,al:{1:'l',2:'l'},rep:1,hf:S.bld.hf,cf:S.bld.cf}}
+function exSpec(){const{ex}=elig();return{heads:S.exh,rows:ex.map((o,i)=>[i+1,o.s.roll,o.s.name,o.r]),rowH:S.bld.rowH,fs:S.bld.fs,al:{2:'l',3:'l'},rep:1}}
+function build(k){const sp=k==='main'?mainSpec():k==='res'?resSpec():exSpec(),P=S.pg,L=P.o==='L',W=L?297:210,H=L?210:297,cw=W-P.ml-P.mr,ch=H-P.mt-P.mb,rep=sp.rep&&P.rep;
+const bw=rep?(cw-P.sep)/2:cw,ws=autoW(sp.heads,sp.rows,sp.fs,bw,sp.hf,sp.cf),cols=ws.map(x=>`<col style="width:${x.toFixed(2)}mm">`).join('');
+const head=sp.main?mainHead(ws,sp.fs):simpleHead(sp.heads,ws,sp.fs,sp.hf),hi=hdrInfo(cw),L1=lh(sp.fs);
+const RH=sp.rows.map((r,q)=>{const o=sp.rcf&&sp.rcf[q];return Math.max(sp.rowH,+(Math.max(1,...r.map((v,j)=>lines(v,ws[j],j===2&&o?o.fs:sp.fs,j===2&&o?o.b:sp.cf?sp.cf[j].b:0)))*(o&&o.fs>sp.fs?lh(o.fs):L1)+.8).toFixed(2))});
+const row=q=>`<tr style="height:${RH[q]}mm${sp.hl&&S.hl&&sp.hl[q]?`;background:${S.hlc}`:''}">${sp.rows[q].map((v,j)=>sp.cf?`<td style="${cst(sp.cf[j])}${j===2&&sp.rcf?rfCss(sp.rcf[q]):''}">${esc(v)}</td>`:`<td class="${sp.al[j]||''}"${sp.gcols&&S.gc&&v&&sp.gcols.includes(j)?` style="${gst(v)}"`:''}>${esc(v)}</td>`).join('')}</tr>`;
+let out=[],i=0,n=0;
+do{const f=n===0,sh=f||P.rh,stt=f||P.rt,avail=ch-(sh?hi.h:0)-(stt?head.h:0)-.5;
+const take=from=>{let s=0,c=0;while(from+c<sp.rows.length&&(c===0||s+RH[from+c]<=avail)){s+=RH[from+c];c++}return c};
+const tb=(a,c)=>{let b='';for(let q=a;q<a+c;q++)b+=row(q);return`<table style="width:${bw.toFixed(2)}mm;font-size:${sp.fs}pt"><colgroup>${cols}</colgroup>${stt?'<thead>'+head.html+'</thead>':''}<tbody>${b}</tbody></table>`};
+const a=i,nL=take(i);i+=nL;let nR=0,b=i;if(rep&&i<sp.rows.length){nR=take(i);i+=nR}
+const body=rep?`<div class=bl style="gap:${P.sep}mm">${tb(a,nL)}${nR?tb(b,nR):''}</div>`:tb(a,nL);
+out.push(`<div class=pg style="--h:${H}mm;width:${W}mm;height:${H}mm;padding:${P.mt}mm ${P.mr}mm ${P.mb}mm ${P.ml}mm">${sh?hi.html:''}${body}</div>`);n++}while(i<sp.rows.length);
+return{html:out.join(''),W,H,n}}
+function exportPdf(k){const b=build(k);$('#print').innerHTML=b.html;$('#pst').textContent=`@page{size:${b.W}mm ${b.H}mm;margin:0}`;toast('In the print dialog, choose “Save as PDF”.');setTimeout(()=>{try{window.print()}catch(e){toast('Printing is blocked here. Open the page in its own tab and try again.')}},200)}
+function resNote(){const{out,ex}=elig();if(out.length)return'';if(!S.students.length)return'<div class=card><b>No students yet.</b> Add or import students first, then enter marks.</div>';
+const d=ex.filter(o=>o.k.includes('d')).length,p=ex.filter(o=>o.k.includes('p')).length,w=ex.filter(o=>o.k.includes('w')).length,c=ex.filter(o=>o.k.includes('c')).length;
+return`<div class=card style="border-color:#e0a000;background:#fff8e6"><b>The Result sheet is empty: all ${ex.length} students are excluded.</b><br>${p?`${p} excluded for Project Not Submitted (a required PR is blank or “-”). Untick subjects that have no project under Filter settings (Results tab), or enter their PR marks.<br>`:''}${d?`${d} excluded for too many D grades.<br>`:''}${w?`${w} excluded for a missing required WR.<br>`:''}${c?`${c} excluded for a missing custom column.<br>`:''}<div class=row>${S.filt.pOn&&p?'<button class=b data-a=nopf>Turn off project filter</button>':''}${S.filt.dOn&&d?'<button class=b data-a=nodf>Turn off D filter</button>':''}${S.filt.wOn&&w?'<button class=b data-a=nowf>Turn off WR filter</button>':''}${S.filt.cOn&&c?'<button class=b data-a=nocf>Turn off custom-column filter</button>':''}</div></div>`}
+/* ---- erase column contents ---- */
+const ER={sel:{},undo:null};
+function erKeys(){const o=[];S.subjects.forEach(b=>{o.push(['wr:'+b.id,b.name+' · WR']);o.push(['pr:'+b.id,b.name+' · PR'])});S.custom.forEach(c=>c.subs.forEach(u=>{if(u.type==='num'||u.type==='text')o.push(['c:'+u.id,c.name+' › '+u.name])}));o.push(['res','Result sheet · Result']);return o}
+const erGet=(s,k)=>k==='res'?S.results[s.id]:k[0]==='w'?(s.m[k.slice(3)]||{}).wr:k[0]==='p'?(s.m[k.slice(3)]||{}).pr:(s.c||{})[k.slice(2)];
+const erFull=v=>v!==undefined&&v!==null&&v!=='';
+function erCount(keys){let n=0;S.students.forEach(s=>keys.forEach(k=>{if(erFull(erGet(s,k)))n++}));return n}
+function erApply(keys){S.students.forEach(s=>keys.forEach(k=>{if(k==='res')delete S.results[s.id];else if(k[0]==='w'){if(s.m[k.slice(3)])s.m[k.slice(3)].wr=''}else if(k[0]==='p'){if(s.m[k.slice(3)])s.m[k.slice(3)].pr=''}else if(s.c)s.c[k.slice(2)]=''}))}
+function erCard(){const ks=erKeys(),n=Object.keys(ER.sel).filter(k=>ER.sel[k]&&ks.some(x=>x[0]===k)).length;
+return`<div class=card><h2>Erase column contents</h2><p class=mut>Tick one or more columns, then erase their entered values for every student. Calculated columns (Total, Gr, GT, Total D, formulas) refill automatically. Roll No and Name are not erased here.</p><div class=row>${ks.map(([k,l])=>`<label class=i><input type=checkbox data-a=ertog data-v="${k}" ${ER.sel[k]?'checked':''}> ${esc(l)}</label>`).join('')}</div><div class=row><button class=b data-a=erall>Select all</button><button class=b data-a=ernone>Clear selection</button><button class="b d" data-a=erdo>Erase selected (${n})</button>${ER.undo?'<button class=b data-a=erundo>Undo last erase</button>':''}</div></div>`}
+/* ---- excel export ---- */
+const argb=h=>'FF'+String(h||'#000000').replace('#','').toUpperCase().padStart(6,'0').slice(0,6),BD={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}};
+const fillOf=h=>({type:'pattern',pattern:'solid',fgColor:{argb:argb(h)}});
+async function xlsxBuild(k){const sp=k==='main'?mainSpec():k==='res'?resSpec():exSpec(),P=S.pg,T=S.tbl,nc=sp.heads.length,nm=k==='main'?'Main Result Sheet':k==='res'?'Result Sheet':'Excluded Students';
+const wb=new ExcelJS.Workbook();wb.creator='Student Result Sheet Builder';
+const ws=wb.addWorksheet(nm,{pageSetup:{paperSize:9,orientation:P.o==='L'?'landscape':'portrait',margins:{left:P.ml/25.4,right:P.mr/25.4,top:P.mt/25.4,bottom:P.mb/25.4,header:.2,footer:.2},fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true}});
+let r=1;
+S.headers.filter(h=>h.show).forEach(h=>{if(nc>1)ws.mergeCells(r,1,r,nc);const c=ws.getCell(r,1);c.value=h.text;c.font={name:h.font,size:h.size,bold:!!h.bold,italic:!!h.italic,underline:!!h.ul,color:{argb:argb(h.color)}};c.alignment={horizontal:h.align,vertical:'middle',wrapText:true};c.fill=fillOf(h.bg);ws.getRow(r).height=Math.max(18,Math.ceil(h.size*1.45));r++});
+const hrows=r-1,HF=k==='res'?S.bld.hf:{fs:k==='main'?T.fs+1:11,b:1,i:0,c:'#000000',al:'center',bg:T.hbg};
+const hst=c=>{c.font={name:'Arial',size:HF.fs,bold:!!HF.b,italic:!!HF.i,color:{argb:argb(HF.c)}};c.alignment={horizontal:HF.al,vertical:'middle',wrapText:true};c.fill=fillOf(HF.bg);c.border=BD};
+if(k==='main'){const subs=S.subjects,cs=S.custom.filter(c=>c.subs.length),put=(a,b,v)=>{ws.getCell(a,b).value=v};let col=3;
+put(r,1,'ROLL NO');ws.mergeCells(r,1,r+1,1);put(r,2,'NAME');ws.mergeCells(r,2,r+1,2);
+subs.forEach(b=>{put(r,col,b.name);ws.mergeCells(r,col,r,col+3);['WR','PR','Total','Gr'].forEach((t,q)=>put(r+1,col+q,t));col+=4});
+cs.forEach(c=>{put(r,col,c.name);if(c.subs.length>1)ws.mergeCells(r,col,r,col+c.subs.length-1);c.subs.forEach((u,q)=>put(r+1,col+q,u.name));col+=c.subs.length});
+put(r,col,'Total D');ws.mergeCells(r,col,r+1,col);put(r,col+1,'GT');ws.mergeCells(r,col+1,r+1,col+1);
+for(let a=r;a<=r+1;a++){for(let b=1;b<=nc;b++)hst(ws.getCell(a,b));ws.getRow(a).height=22}r+=2}
+else{sp.heads.forEach((t,j)=>{const c=ws.getCell(r,j+1);c.value=t;hst(c)});ws.getRow(r).height=22;r++}
+const d0=r,txt=new Set();
+if(k==='main'){const ns=S.subjects.length;S.custom.filter(c=>c.subs.length).flatMap(c=>c.subs).forEach((u,q)=>{if(u.type!=='num'&&u.type!=='calc')txt.add(2+4*ns+q)})}
+sp.rows.forEach((row,q)=>{const R=ws.getRow(r);row.forEach((v,j)=>{const c=R.getCell(j+1),cf=sp.cf&&sp.cf[j],ov=j===2&&sp.rcf&&sp.rcf[q];let val=v;
+if(k==='main'&&j>=2&&!txt.has(j)&&typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v))val=+v;c.value=val;
+c.font={name:'Arial',size:ov?ov.fs:sp.fs,bold:ov?!!ov.b:cf?!!cf.b:false,italic:ov?!!ov.i:cf?!!cf.i:false,color:{argb:ov?argb(ov.c):cf?argb(cf.c):'FF000000'}};
+if(sp.gcols&&S.gc&&v&&sp.gcols.includes(j))c.font={name:'Arial',size:sp.fs,bold:true,color:{argb:argb(gcol(v))}};
+c.alignment={horizontal:ov?ov.al:cf?cf.al:sp.al[j]==='l'?'left':'center',vertical:'middle',wrapText:true};c.border=BD;
+if(sp.hl&&S.hl&&sp.hl[q])c.fill=fillOf(S.hlc)});r++});
+sp.heads.forEach((h,j)=>{let m=Math.max(0,...String(h).split(/\s+/).map(w=>w.length));sp.rows.forEach(x=>{m=Math.max(m,String(x[j]??'').length)});ws.getColumn(j+1).width=Math.min(45,Math.max(5,m+3))});
+ws.views=[{state:'frozen',xSplit:k==='main'?2:0,ySplit:d0-1}];
+let pt=null;if(P.rh&&P.rt)pt=`1:${d0-1}`;else if(P.rh&&hrows)pt=`1:${hrows}`;else if(P.rt)pt=`${hrows+1}:${d0-1}`;if(pt)ws.pageSetup.printTitlesRow=pt;
+return{name:nm.replace(/ /g,'-')+'.xlsx',buf:await wb.xlsx.writeBuffer()}}
+async function saveFile(name,buf){let d=null;try{d=window.claude?await claude.use('downloads'):null}catch(e){}
+if(d){try{await d.save({filename:name,data:buf.slice(0)});return 1}catch(e){if(e&&e.code==='declined')return 0;if(e&&e.code==='host_unavailable'){toast('This device cannot save files from the app. Open the page in a browser.');return 0}}}
+const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 1}
+let xbusy=0;
+async function exportXlsx(ks){if(xbusy)return;if(typeof ExcelJS==='undefined')return toast('The Excel writer could not load. Check your connection.');xbusy=1;toast('Preparing Excel…');let n=0;
+try{for(const k of ks){const f=await xlsxBuild(k);const ok=await saveFile(f.name,f.buf);if(ok)n++;else break}}catch(e){toast('Excel export failed: '+(e.message||e))}xbusy=0;if(n)toast(n+' Excel file'+(n>1?'s':'')+' saved')}
+/* ---- tabs ---- */
+const TABS=[['sheet','Sheet'],['stu','Students'],['str','Columns'],['hdr','Headings'],['grd','Grades'],['res','Results'],['pg','Page & data'],['pv','Preview']];
+const AL=[['left','Left'],['center','Center'],['right','Right']];
+const KINDS=[['main','Main sheet'],['res','Result sheet'],['ex','Excluded']];
+const xlsBtns=()=>KINDS.map(([k,l])=>`<button class=b data-a=xls data-k=${k}>Excel: ${l}</button>`).join('')+'<button class="b p" data-a=xls data-k=all>Excel: All tables</button>';
+const pdfBtns=()=>KINDS.map(([k,l])=>`<button class=b data-a=pdf data-k=${k}>PDF: ${l}</button>`).join('');
+const T={
+sheet(){const sb=S.subjects,cm=S.custom.filter(c=>c.subs.length);return`<div class=card><h2>Table style</h2><div class=row><label>Heading colour${I('tbl.hbg','color')}</label><label>Font (pt)${I('tbl.fs','number','step=0.5')}</label><label>Row height (mm)${I('tbl.rowH','number','step=0.5')}</label><label>Heading row (mm)${I('tbl.hdrH','number','step=0.5')}</label><label class=i>${I('gc','checkbox')} Colour grades</label><label class=i>${I('hl','checkbox')} Highlight all-D rows ${I('hlc','color')}</label></div><p class=mut>Tap a marks cell to enter one subject, or a roll/name to enter all subjects for that student. Type “-” for absent (counts as D).</p></div>
+<div class=tw><table class=m><thead><tr><th rowspan=2>ROLL NO</th><th rowspan=2>NAME</th>${sb.map(b=>`<th colspan=4>${esc(b.name)}</th>`).join('')}${cm.map(c=>`<th colspan=${c.subs.length}>${esc(c.name)}</th>`).join('')}<th rowspan=2>Total D</th><th rowspan=2>GT</th></tr><tr>${sb.map(()=>'<th>WR</th><th>PR</th><th>Total</th><th>Gr</th>').join('')}${cm.flatMap(c=>c.subs).map(u=>`<th>${esc(u.name)}</th>`).join('')}</tr></thead><tbody>${S.students.map((s,i)=>{const t=stat(s);return`<tr${S.hl&&allD(t)?` style="background:${S.hlc}"`:''}><td class=ce data-a=rowopen data-i=${i}>${esc(s.roll)}</td><td class="l ce" data-a=rowopen data-i=${i}>${esc(s.name)}</td>${t.c.map((r,j)=>{const d=`class=ce data-a=open data-i=${i} data-j=${j}`;return`<td ${d}>${fmt(r.w)}</td><td ${d}>${fmt(r.p)}</td><td ${d}>${fmt(r.t)}</td><td ${d} style="${gst(r.g)}">${r.g}</td>`}).join('')}${cm.flatMap(c=>c.subs).map(u=>{const v=cval(s,u),ro=u.type==='calc'||u.type==='grade';return`<td ${ro?'':`class=ce data-a=rowopen data-i=${i}`}${u.type==='grade'?` style="${gst(v)}"`:''}>${esc(v)}</td>`}).join('')}<td>${t.D}-D</td><td>${fmt(t.GT)}</td></tr>`}).join('')||`<tr><td colspan=${4*sb.length+4+cm.reduce((a,c)=>a+c.subs.length,0)}>No students yet. Add them in the Students tab.</td></tr>`}</tbody></table></div>`},
+stu(){return`<div class=card><h2>Import from Excel</h2><p class=mut>Pick one or more .xls/.xlsx files with Roll No and Name columns.</p><button class="b p" data-a=pickxl>Choose Excel files</button> <button class=b data-a=addstu>Add student</button></div>
+<div class=card><h2>Students (${S.students.length})</h2>${S.students.map((s,i)=>`<div class=row><input style="width:90px" data-p="students.${i}.roll" value="${esc(s.roll)}" placeholder="Roll"><input style="flex:1;min-width:140px" data-p="students.${i}.name" value="${esc(s.name)}" placeholder="Name"><button class="b d" data-a=delstu data-i=${i}>Delete</button></div>`).join('')||'<p class=mut>No students yet.</p>'}</div>`},
+str(){return`<div class=card><h2>Subjects (main columns)</h2><p class=mut>Each subject has WR, PR, Total and Gr. Maximum marks drive the grade percentage.</p>${S.subjects.map((b,i)=>`<div class=row><input style="flex:1;min-width:120px" data-p="subjects.${i}.name" value="${esc(b.name)}"><label>WR max${I(`subjects.${i}.mw`,'number','min=0')}</label><label>PR max${I(`subjects.${i}.mp`,'number','min=0')}</label><button class=b data-a=mvsub data-i=${i} data-d=-1>↑</button><button class=b data-a=mvsub data-i=${i} data-d=1>↓</button><button class="b d" data-a=delsub data-i=${i}>Delete</button></div>`).join('')}<button class="b p" data-a=addsub>➕ Add main column</button></div>
+<div class=card><h2>Custom main columns</h2><p class=mut>Add your own main columns with sub-columns (numbers or text). They appear after the subjects. Enter values by tapping a student's roll or name. Numeric sub-columns can be added to GT.</p>${S.custom.map((c,i)=>`<div class=card style="background:#fafbfd"><div class=row><input style="flex:1;min-width:120px" data-p="custom.${i}.name" value="${esc(c.name)}"><button class=b data-a=mvcm data-i=${i} data-d=-1>↑</button><button class=b data-a=mvcm data-i=${i} data-d=1>↓</button><button class="b d" data-a=delcm data-i=${i}>Delete</button></div>${c.subs.map((u,j)=>subEd(i,j,u)).join('')||'<p class=warn>Add a sub-column to show this column.</p>'}<button class=b data-a=addcs data-i=${i}>➕ Add sub-column</button></div>`).join('')}<button class="b p" data-a=addcm>➕ Add custom main column</button></div>
+${erCard()}
+<div class=card><h2>Total D and GT</h2><p class=mut>Total D counts grades equal to “${esc(lowG())}” (the lowest band). GT adds every Total value. Both columns are always present.</p></div>`},
+hdr(){return`<div class=card><h2>Page headings</h2>${S.headers.map((h,i)=>`<div class=card style="background:#fafbfd"><div class=row><label class=i>${I(`headers.${i}.show`,'checkbox')} Show</label><input style="flex:1;min-width:160px" data-p="headers.${i}.text" value="${esc(h.text)}" placeholder="Heading text"></div><div class=row><label>Size${I(`headers.${i}.size`,'number','min=6')}</label><label>Font${SEL(`headers.${i}.font`,['Arial','Georgia','Times New Roman','Verdana','Courier New'].map(x=>[x,x]))}</label><label>Align${SEL(`headers.${i}.align`,[['left','Left'],['center','Center'],['right','Right']])}</label><label>Text${I(`headers.${i}.color`,'color')}</label><label>Fill${I(`headers.${i}.bg`,'color')}</label></div><div class=row><label class=i>${I(`headers.${i}.bold`,'checkbox')} Bold</label><label class=i>${I(`headers.${i}.italic`,'checkbox')} Italic</label><label class=i>${I(`headers.${i}.ul`,'checkbox')} Underline</label><button class=b data-a=mvhdr data-i=${i} data-d=-1>↑</button><button class=b data-a=mvhdr data-i=${i} data-d=1>↓</button><button class="b d" data-a=delhdr data-i=${i}>Delete</button></div></div>`).join('')}<button class="b p" data-a=addhdr>➕ Add heading row</button></div>`},
+grd(){const a=[...S.scale].sort((x,y)=>y.m-x.m),w=[];if(a[a.length-1].m!==0)w.push('Lowest band should start at 0%.');a.forEach((x,i)=>{if(i&&x.m===a[i-1].m)w.push(`Two grades start at ${x.m}%.`);if(x.m<0||x.m>100)w.push(`${x.g}: boundary must be 0–100.`)});
+return`<div class=card><h2>Grading scale</h2><p class=mut>Each grade starts at its lower bound and runs to just below the next one, so ranges never overlap or leave gaps.</p>${S.scale.map((g,i)=>{const k=a.findIndex(x=>x===g),up=k>0?`below ${a[k-1].m}%`:'100%';return`<div class=row><input style="width:64px" data-p="scale.${i}.g" value="${esc(g.g)}"><label>From %${I(`scale.${i}.m`,'number','step=0.01')}</label><input style="flex:1;min-width:110px" data-p="scale.${i}.d" value="${esc(g.d)}"><span class=mut>${g.m}% – ${up}</span><button class="b d" data-a=delgrade data-i=${i}>✕</button></div>`}).join('')}${w.map(x=>`<p class=warn>⚠ ${x}</p>`).join('')}<div class=row><button class=b data-a=addgrade>Add grade</button><button class=b data-a=rsgrade>Restore defaults</button></div><label class=i>${I('decimals','checkbox')} Allow decimal marks</label></div>`},
+res(){const{out,ex}=elig(),F=S.filt;return`${resNote()}<div class=card><h2>Filter settings</h2><div class=row><label class=i>${I('filt.dOn','checkbox')} Exclude students with</label>${I('filt.dMax','number','min=1')}<span>or more D grades</span></div><div class=row><label class=i>${I('filt.pOn','checkbox')} Exclude if a required PR is blank or “-”</label></div><div class=row>${S.subjects.map(b=>`<label class=i><input type=checkbox data-sub="${b.id}" ${F.pOff.includes(b.id)?'':'checked'}> ${esc(b.name)}</label>`).join('')}</div>
+<div class=row><label class=i>${I('filt.wOn','checkbox')} Exclude if a required WR is blank or “-”</label></div><div class=row>${S.subjects.map(b=>`<label class=i><input type=checkbox data-subw="${b.id}" ${(F.wOff||[]).includes(b.id)?'':'checked'}> ${esc(b.name)}</label>`).join('')}</div>
+<div class=row><label class=i>${I('filt.cOn','checkbox')} Exclude if a ticked custom column is blank or “-”</label></div><div class=row>${S.custom.flatMap(c=>c.subs.map(u=>`<label class=i><input type=checkbox data-subc="${u.id}" ${(F.cReq||[]).includes(u.id)?'checked':''}> ${esc(c.name)} › ${esc(u.name)}</label>`)).join('')||'<span class=mut>No custom columns yet.</span>'}</div><p><b>${out.length}</b> eligible · <b>${ex.length}</b> excluded</p></div>
+<div class=card><h2>Result sheet</h2><div class=row>${S.bld.heads.map((h,i)=>`<label>Heading ${i+1}${I(`bld.heads.${i}`,'text')}</label>`).join('')}<label>Body font (pt)${I('bld.fs','number')}</label><label>Row (mm)${I('bld.rowH','number','step=0.5')}</label></div>
+<p class=mut style="margin:8px 0 2px"><b>Heading row format</b></p><div class=row><label>Size (pt)${I('bld.hf.fs','number')}</label><label>Align${SEL('bld.hf.al',AL)}</label><label>Text${I('bld.hf.c','color')}</label><label>Fill${I('bld.hf.bg','color')}</label><label class=i>${I('bld.hf.b','checkbox')} Bold</label><label class=i>${I('bld.hf.i','checkbox')} Italic</label></div>
+<p class=mut style="margin:8px 0 2px"><b>Column format</b></p>${S.bld.cf.map((c,i)=>`<div class=row><b style="min-width:70px">${esc(S.bld.heads[i])}</b><label>Align${SEL(`bld.cf.${i}.al`,AL)}</label><label>Text${I(`bld.cf.${i}.c`,'color')}</label><label class=i>${I(`bld.cf.${i}.b`,'checkbox')} Bold</label><label class=i>${I(`bld.cf.${i}.i`,'checkbox')} Italic</label></div>`).join('')}<div class=row><p class=mut>Ranked by Total D (fewest first), then GT (highest first).</p><div class=tw><table class=m><thead><tr>${S.bld.heads.map(h=>`<th style="${cst(S.bld.hf)};background:${S.bld.hf.bg}">${esc(h)}</th>`).join('')}<th>Total D</th><th>GT</th></tr></thead><tbody>${out.map((o,i)=>`<tr><td style="${cst(S.bld.cf[0])}">${i+1}</td><td style="${cst(S.bld.cf[1])}">${esc(o.s.name)}</td><td><input data-r="${o.s.id}" value="${esc(S.results[o.s.id]||'')}" style="width:140px;${cst(S.bld.cf[2])}${rfCss(rfOf(i+1))}"></td><td>${o.st.D}-D</td><td>${fmt(o.st.GT)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class=card><h2>Excluded students</h2><div class=row>${S.exh.map((h,i)=>`<label>Heading ${i+1}${I(`exh.${i}`,'text')}</label>`).join('')}</div><div class=tw><table class=m><thead><tr>${S.exh.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${ex.map((o,i)=>`<tr><td>${i+1}</td><td>${esc(o.s.roll)}</td><td class=l>${esc(o.s.name)}</td><td class=l>${esc(o.r)}</td></tr>`).join('')}</tbody></table></div></div>`},
+pg(){return`<div class=card><h2>Page</h2><div class=row><label>Orientation${SEL('pg.o',[['P','A4 Portrait'],['L','A4 Landscape']])}</label>${['mt','mb','ml','mr'].map((k,i)=>`<label>${['Top','Bottom','Left','Right'][i]} (mm)${I('pg.'+k,'number','min=0 step=0.5')}</label>`).join('')}</div>
+<div class=row><label class=i>${I('pg.rh','checkbox')} Repeat header on every page</label><label class=i>${I('pg.rt','checkbox')} Repeat column headers on every page</label></div>
+<div class=row><label class=i>${I('pg.rep','checkbox')} Two repeated blocks per page (result and excluded sheets)</label><label>Separator (mm)${I('pg.sep','number','min=0')}</label></div></div>
+<div class=card><h2>Theme</h2>${SEL('theme',[['sky','Sky'],['mint','Mint'],['rose','Rose'],['amber','Amber'],['lavender','Lavender']])}</div>
+<div class=card><h2>Export</h2><div class=row>${pdfBtns()}</div><div class=row>${xlsBtns()}</div><p class=mut>Excel exports are separate formatted .xlsx files, one per table.</p><div class=row><button class=b data-a=expjson>Export JSON</button><button class=b data-a=impjson>Import JSON</button></div></div>`},
+pv(){const b=build(pv.k),z=S.zoom>0?S.zoom:0;setTimeout(()=>{const w=$('#pvw');if(!w)return;let f=(w.clientWidth-20)/(b.W*3.7795);if(S.zoom<0)f=Math.min(f,innerHeight*.7/(b.H*3.7795));$('#pgs').style.zoom=S.zoom>0?S.zoom:f;},0);
+return`${pv.k==='res'?resNote():''}<div class=card><div class=row><select id=pvk>${KINDS.map(([k,l])=>`<option value=${k} ${k===pv.k?'selected':''}>${l}</option>`).join('')}</select><button class="b ${S.pg.o==='P'?'on':''}" data-a=orient data-v=P>Portrait</button><button class="b ${S.pg.o==='L'?'on':''}" data-a=orient data-v=L>Landscape</button><button class=b data-a=zin>＋</button><button class=b data-a=zout>－</button><button class=b data-a=fitw>Fit width</button><button class=b data-a=fitp>Fit page</button></div><div class=row><button class="b p" data-a=pdf data-k=${pv.k}>Export PDF</button><button class=b data-a=xls data-k=${pv.k}>Export Excel</button><span class=mut>${b.n} page(s)</span></div></div><div id=pvw><div id=pgs>${b.html}</div></div>`}};
+function render(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="b ${S.tab===k?'on':''}" data-a=tab data-v=${k}>${l}</button>`).join('');$('#main').innerHTML=T[S.tab]();document.documentElement.dataset.th=S.theme}
+/* ---- marks popup ---- */
+function drawMarks(){const s=S.students[cur.i],b=S.subjects[cur.j],m=s.m[b.id]||{wr:'',pr:''},st=S.decimals?'any':1;
+modal(`<h3>${esc(b.name)}</h3><p><b>${esc(s.roll)}</b> · ${esc(s.name)}</p><div class=row><label style="flex:1">WR (max ${b.mw})<input class=mi id=wr type=text inputmode=decimal value="${esc(m.wr)}"></label><button class="b ab" data-a=abs data-t=wr>–</button></div><div class=row><label style="flex:1">PR (max ${b.mp})<input class=mi id=pr type=text inputmode=decimal value="${esc(m.pr)}"></label><button class="b ab" data-a=abs data-t=pr>–</button></div><p class=mut>“-” = absent, counts as D.</p><p>Total <b id=tt></b> · Grade <b id=gg></b></p><p class=warn id=er></p><div class=row><button class=b data-a=mprev>◀ Previous</button><button class=b data-a=mnext>Next ▶</button></div><div class=row><button class=b data-a=torow>All subjects ▤</button></div><div class=row><button class=b data-a=close>Close</button><button class="b p" data-a=msave>Save</button></div>`);live();$('#wr').focus()}
+function fld(v,mx,lab){const raw=String(v).trim();if(raw===''||raw==='-')return{v:raw};const x=+raw;if(isNaN(x)||x<0)return{e:lab+' must be zero or more, or “-” for absent.'};if(x>mx)return{e:`${lab} cannot exceed ${mx}.`};if(!S.decimals&&!Number.isInteger(x))return{e:'Decimal marks are off. Turn them on in Grades.'};return{v:String(x)}}
+function readM(){const b=S.subjects[cur.j],o={};for(const[k,mx]of[['wr',b.mw],['pr',b.mp]]){const r=fld($('#'+k).value,mx,k.toUpperCase());if(r.e)return{e:r.e};o[k]=r.v}return{o}}
+function drawRow(){cur.mode='row';const s=S.students[cur.i];modal(`<h3>${esc(s.roll)} · ${esc(s.name)}</h3><p class=mut>All subjects. Type “-” (or tap –) for absent; it counts as D.</p><div>${S.subjects.map((b,j)=>{const m=s.m[b.id]||{wr:'',pr:''};return`<div class=rr><b>${esc(b.name)}</b><span><input class=mi id=w${j} type=text inputmode=decimal placeholder="WR / ${b.mw}" value="${esc(m.wr)}"><button class="b ab" data-a=abs data-t=w${j}>–</button></span><span><input class=mi id=p${j} type=text inputmode=decimal placeholder="PR / ${b.mp}" value="${esc(m.pr)}"><button class="b ab" data-a=abs data-t=p${j}>–</button></span><i id=r${j}></i></div>`}).join('')}${S.custom.filter(c=>c.subs.length).map(c=>`<div class=rr><b>${esc(c.name)}</b>${c.subs.map(u=>u.type==='calc'||u.type==='grade'?`<div class=mut style="grid-column:1/-1">${esc(u.name)}: <b>${esc(cval(s,u)||'–')}</b> (automatic)</div>`:`<label style="grid-column:1/-1">${esc(u.name)}<input class=mi id=u${u.id} type=text ${u.type==='num'?'inputmode=decimal':''} value="${esc((s.c||{})[u.id]??'')}"></label>`).join('')}</div>`).join('')}</div><p class=warn id=er></p><div class=row><button class=b data-a=rprev>◀ Previous student</button><button class=b data-a=rnext>Next student ▶</button></div><div class=row><button class=b data-a=close>Close</button><button class="b p" data-a=rsave>Save</button></div>`);liveRow()}
+function readRow(){const o=[];for(let j=0;j<S.subjects.length;j++){const b=S.subjects[j],w=fld($('#w'+j).value,b.mw,b.name+' WR'),p=fld($('#p'+j).value,b.mp,b.name+' PR');if(w.e||p.e)return{e:w.e||p.e};o.push({wr:w.v,pr:p.v})}const cu={};for(const c of S.custom)for(const u of c.subs){if(u.type==='calc'||u.type==='grade')continue;const raw=$('#u'+u.id).value.trim();if(u.type==='num'&&raw!==''&&raw!=='-'&&isNaN(+raw))return{e:`${u.name} must be a number.`};cu[u.id]=raw}return{o,cu}}
+function liveRow(){const r=readRow();$('#er').textContent=r.e||'';S.subjects.forEach((b,j)=>{const x=r.o?sc({m:{[b.id]:r.o[j]}},b):null;$('#r'+j).textContent=x&&x.t!=null?`Total ${fmt(x.t)} · Grade ${x.g}`:''})}
+function saveR(){const r=readRow();if(r.e){$('#er').textContent=r.e;return false}r.o.forEach((m,j)=>{S.students[cur.i].m[S.subjects[j].id]=m});const st=S.students[cur.i];st.c=Object.assign(st.c||{},r.cu);save();return true}
+function live(){const r=readM(),b=S.subjects[cur.j];$('#er').textContent=r.e||'';if(r.e){$('#tt').textContent='–';$('#gg').textContent='–';return}const tmp={m:{[b.id]:r.o}},x=sc(tmp,b);$('#tt').textContent=fmt(x.t)||'–';$('#gg').textContent=x.g||'–'}
+function saveM(){const r=readM();if(r.e){$('#er').textContent=r.e;return false}S.students[cur.i].m[S.subjects[cur.j].id]=r.o;save();return true}
+/* ---- excel ---- */
+async function readXl(files){if(typeof XLSX==='undefined')return toast('Excel reader could not load. Check your connection.');const rows=[],errs=[];
+for(const f of files){try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});let got=0;
+for(const n of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});let hr=-1,rc=-1,nc=-1;
+for(let r=0;r<Math.min(R.length,15)&&hr<0;r++){rc=-1;nc=-1;R[r].forEach((c,k)=>{const t=String(c).trim().toLowerCase();if(rc<0&&/^roll/.test(t))rc=k;if(nc<0&&/name/.test(t))nc=k});if(rc>=0&&nc>=0)hr=r}
+if(hr<0)continue;for(const r of R.slice(hr+1)){const roll=String(r[rc]??'').trim(),name=String(r[nc]??'').trim();if(!roll&&!name)continue;rows.push({roll,name});got++}}
+if(!got)errs.push(f.name+': no Roll No and Name columns found.')}catch(e){errs.push(f.name+': file could not be read.')}}
+if(!rows.length)return toast(errs[0]||'No students found.');
+const seen=new Set(S.students.map(s=>s.roll)),uniq=[],dup=[];rows.forEach(r=>{if(seen.has(r.roll))dup.push(r);else{seen.add(r.roll);uniq.push(r)}});imp={uniq,all:rows};
+modal(`<h3>Review import</h3><p>${rows.length} rows found · <b>${uniq.length}</b> new · <b class=warn>${dup.length}</b> duplicate Roll No</p>${errs.map(e=>`<p class=warn>${esc(e)}</p>`).join('')}<div class=tw style="max-height:200px"><table class=m style="width:100%">${rows.slice(0,150).map(r=>`<tr><td>${esc(r.roll)}</td><td class=l>${esc(r.name)}</td><td>${dup.includes(r)?'duplicate':''}</td></tr>`).join('')}</table></div><div class=row><button class=b data-a=close>Cancel</button><button class="b p" data-a=xapp>Append new</button><button class="b d" data-a=xrep>Replace list</button></div><p class=mut>Duplicates are skipped. Replace keeps marks for students whose Roll No matches.</p>`)}
+/* ---- events ---- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,i=+el.dataset.i,d=+el.dataset.d;
+const done=()=>{save();render()};
+switch(a){
+case'tab':S.tab=el.dataset.v;done();scrollTo(0,0);break;
+case'close':closeM();break;case'yes':{const f=askF;closeM();f&&f();break}
+case'open':cur={i,j:+el.dataset.j,mode:'col'};drawMarks();break;
+case'rowopen':cur={i,j:0,mode:'row'};drawRow();break;
+case'torow':if(saveM()){drawRow();render()}break;
+case'rsave':if(saveR()){closeM();render()}break;
+case'rprev':case'rnext':if(saveR()){const n=cur.i+(a==='rnext'?1:-1);if(n>=0&&n<S.students.length)cur.i=n;else toast('No more students');drawRow();render()}break;
+case'abs':{const x=$('#'+el.dataset.t);x.value=x.value==='-'?'':'-';x.dispatchEvent(new Event('input',{bubbles:true}));break}
+case'msave':if(saveM()){closeM();render()}break;
+case'mprev':case'mnext':if(saveM()){const n=cur.i+(a==='mnext'?1:-1);if(n>=0&&n<S.students.length)cur.i=n;else toast('No more students');drawMarks();render()}break;
+case'addsub':S.subjects.push({id:uid(),name:'NEW SUBJECT',mw:90,mp:10});done();break;
+case'delsub':ask('Delete this subject and its marks from the table?',()=>{S.subjects.splice(i,1);done()},'Delete');break;
+case'mvsub':mv(S.subjects,i,d);done();break;
+case'addhdr':{const l=S.headers[S.headers.length-1];S.headers.push({...l,id:uid(),text:'',show:1});done();break}
+case'delhdr':S.headers.splice(i,1);done();break;case'mvhdr':mv(S.headers,i,d);done();break;
+case'addstu':S.students.push({id:uid(),roll:'',name:'',m:{}});done();break;
+case'delstu':ask('Delete this student and their marks?',()=>{delete S.results[S.students[i].id];S.students.splice(i,1);done()},'Delete');break;
+case'rsgrade':ask('Restore the default grading scale?',()=>{S.scale=DEF.map(([g,m,d])=>({g,m,d}));done()});break;
+case'addgrade':S.scale.push({g:'?',m:0,d:''});done();break;
+case'delgrade':if(S.scale.length>2){S.scale.splice(i,1);done()}break;
+case'addcm':S.custom.push({id:uid(),name:'NEW COLUMN',subs:[{id:uid(),name:'Sub column',type:'num',gt:0}]});done();break;
+case'delcm':ask('Delete this custom column and its values?',()=>{S.custom.splice(i,1);done()},'Delete');break;
+case'mvcm':mv(S.custom,i,d);done();break;
+case'addcs':S.custom[i].subs.push({id:uid(),name:'Sub column',type:'num',gt:0});done();break;
+case'delcs':ask('Delete this sub-column and its values?',()=>{S.custom[i].subs.splice(+el.dataset.j,1);done()},'Delete');break;
+case'mvcs':mv(S.custom[i].subs,+el.dataset.j,d);done();break;
+case'addterm':{const u=S.custom[i].subs[+el.dataset.j];(u.f=u.f||[]).push({op:'+',r:'',v:0,lb:0,rb:0});done();break}
+case'delterm':S.custom[i].subs[+el.dataset.j].f.splice(+el.dataset.k,1);done();break;
+case'xls':exportXlsx(el.dataset.k==='all'?['main','res','ex']:[el.dataset.k]);break;
+case'ertog':ER.sel[el.dataset.v]=el.checked?1:0;render();break;
+case'erall':erKeys().forEach(x=>ER.sel[x[0]]=1);render();break;
+case'ernone':ER.sel={};render();break;
+case'erdo':{const keys=erKeys().map(x=>x[0]).filter(k=>ER.sel[k]);if(!keys.length){toast('Tick at least one column first.');break}const n=erCount(keys);ask(`Erase ${n} entered value${n===1?'':'s'} from ${keys.length} selected column${keys.length===1?'':'s'} for all students? You can undo until you reload the page.`,()=>{ER.undo=JSON.stringify({s:S.students,r:S.results});erApply(keys);ER.sel={};done();toast(n+' value'+(n===1?'':'s')+' erased')},'Erase');break}
+case'erundo':{if(ER.undo){const o=JSON.parse(ER.undo);S.students=o.s;S.results=o.r;ER.undo=null;done();toast('Erase undone')}break}
+case'nopf':S.filt.pOn=0;done();break;
+case'nodf':S.filt.dOn=0;done();break;
+case'nowf':S.filt.wOn=0;done();break;
+case'nocf':S.filt.cOn=0;done();break;
+case'pickxl':$('#xl').click();break;
+case'xapp':{imp.uniq.forEach(r=>S.students.push({id:uid(),roll:r.roll,name:r.name,m:{}}));closeM();toast(imp.uniq.length+' students added');done();break}
+case'xrep':ask('Replace the whole student list?',()=>{const old=Object.fromEntries(S.students.map(s=>[s.roll,s]));S.students=imp.uniq.map(r=>({id:old[r.roll]?.id||uid(),roll:r.roll,name:r.name,m:old[r.roll]?.m||{}}));toast('List replaced');done()},'Replace');break;
+case'orient':S.pg.o=el.dataset.v;done();break;
+case'zin':S.zoom=Math.min(3,($('#pgs').style.zoom||1)*1.2);done();break;case'zout':S.zoom=Math.max(.2,($('#pgs').style.zoom||1)/1.2);done();break;
+case'fitw':S.zoom=0;done();break;case'fitp':S.zoom=-1;done();break;
+case'pdf':exportPdf(el.dataset.k);break;
+case'expjson':{const j=JSON.stringify(envelope(),null,1);modal(`<h3>Export JSON</h3><p class=mut>Contains all students, marks, custom columns, results, filters, grading, formatting, page settings and theme.</p><textarea id=jt readonly>${esc(j)}</textarea><div class=row><button class=b data-a=close>Close</button><button class=b data-a=cpjson>Copy</button><button class="b p" data-a=dljson>Download</button></div>`);break}
+case'cpjson':$('#jt').select();try{navigator.clipboard.writeText($('#jt').value);toast('Copied')}catch(e){document.execCommand('copy')}break;
+case'dljson':{const u=URL.createObjectURL(new Blob([$('#jt').value],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='result-sheet-'+new Date().toISOString().slice(0,10)+'.json';l.click();toast('If nothing downloads, use Copy.');break}
+case'impjson':modal(`<h3>Import JSON</h3><p class=mut>Choose a file exported from this app, or paste its text.</p><div class=row><button class="b p" data-a=jpick>Choose file</button></div><textarea id=jp placeholder="…or paste JSON here"></textarea><div class=row><button class=b data-a=close>Cancel</button><button class=b data-a=jpaste>Validate pasted text</button></div>`);break;
+case'jpick':$('#jf').click();break;
+case'jpaste':jsonIn($('#jp').value);break;
+case'jreplace':{const n=imp2;S=n.state;if(KINDS.some(k=>k[0]===n.pvk))pv.k=n.pvk;save();closeM();render();toast('Data restored');break}}});
+document.addEventListener('change',e=>{const el=e.target;
+if(el.id==='xl'){readXl([...el.files]);el.value='';return}
+if(el.id==='jf'){const f=el.files[0];el.value='';if(!f)return;f.text().then(t=>jsonIn(t));return}
+if(el.id==='pvk'){pv.k=el.value;render();return}
+if(el.dataset.r){S.results[el.dataset.r]=el.value;save();return}
+if(el.dataset.subw){const o=S.filt.wOff||[],k=el.dataset.subw;S.filt.wOff=el.checked?o.filter(x=>x!==k):[...o,k];save();render();return}if(el.dataset.subc){const o=S.filt.cReq||[],k=el.dataset.subc;S.filt.cReq=el.checked?[...o.filter(x=>x!==k),k]:o.filter(x=>x!==k);save();render();return}if(el.dataset.sub){const o=S.filt.pOff,k=el.dataset.sub;S.filt.pOff=el.checked?o.filter(x=>x!==k):[...o,k];save();render();return}
+const p=el.dataset.p;if(!p)return;let v=el.type==='checkbox'?(el.checked?1:0):el.type==='number'?(el.value===''?0:+el.value):el.value;
+set(p,v);if(p.startsWith('scale.'))S.scale.sort((a,b)=>b.m-a.m);save();render()});
+document.addEventListener('input',e=>{if(e.target.classList.contains('mi'))cur.mode==='row'?liveRow():live()});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('mi'))setTimeout(()=>e.target.scrollIntoView({block:'center'}),300)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.classList.contains('mi'))return;e.preventDefault();const l=[...document.querySelectorAll('#modal .mi')],k=l.indexOf(e.target);if(k<l.length-1)l[k+1].focus();else document.querySelector('#modal [data-a=msave],#modal [data-a=rsave]').click()});
+load();render();
+</script>
+<script>
+/* ===== Import Excel Data into Main Sheet (add-on) ===== */
+(()=>{
+const MI={st:null,undo:null},E=esc;
+const nz=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const SYN={wr:['wr','written','theory','written marks','w'],pr:['pr','project','practical','project marks','p'],t:['total','tot','total marks'],g:['gr','grade']};
+const RO=['roll no','roll','roll number','rollno','roll num'],NA=['name','student name','name of student','student','student s name','students name'];
+const isRo=t=>RO.includes(t)||/^roll\b/.test(t),isNa=t=>NA.includes(t)||/\bname\b/.test(t);
+const letter=n=>{let s='';for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};
+/* destinations (always read from the live state) */
+function dests(){const L=[{k:'roll',g:'Student',l:'ROLL NO',t:'id'},{k:'name',g:'Student',l:'NAME',t:'id'}];
+S.subjects.forEach(b=>{[['wr','WR',SYN.wr],['pr','PR',SYN.pr],['t','Total',SYN.t],['g','Gr',SYN.g]].forEach(([t,sn,sy])=>L.push({k:(t==='wr'||t==='pr'?t+':':'x'+t+':')+b.id,g:b.name,l:b.name+' → '+sn,t:t==='wr'||t==='pr'?t:'lock',b,mn:b.name,sn,sy,lock:t!=='wr'&&t!=='pr'?1:0}))});
+S.custom.forEach(c=>c.subs.forEach(u=>{const lk=u.type==='calc'||u.type==='grade'?1:0;L.push({k:'c:'+u.id,g:c.name,l:c.name+' → '+u.name,t:lk?'lock':u.type,u,mn:c.name,sn:u.name,lock:lk,one:c.subs.length===1})}));
+L.push({k:'xd',g:'Calculated',l:'Total D',lock:1,t:'lock'},{k:'xgt',g:'Calculated',l:'GT',lock:1,t:'lock'});return L}
+/* worksheet → grid with merge info */
+function grid(ws){const rg=XLSX.utils.decode_range(ws['!ref']||'A1:A1');rg.e.r=Math.min(rg.e.r,rg.s.r+9999);rg.e.c=Math.min(rg.e.c,rg.s.c+299);const G=[];
+for(let r=rg.s.r;r<=rg.e.r;r++){const w=[];for(let c=rg.s.c;c<=rg.e.c;c++){const x=ws[XLSX.utils.encode_cell({r,c})];w.push(x&&x.v!=null&&String(x.v).trim()!==''?{v:x.v,w:String(x.w!=null?x.w:x.v).trim(),t:x.t}:null)}G.push(w)}
+return{G,r0:rg.s.r,c0:rg.s.c,mg:ws['!merges']||[]}}
+const isN=x=>x&&(x.t==='n'||/^-?\d+(\.\d+)?$/.test(String(x.v).trim()));
+function detect(g){const{G,mg,r0}=g;let hs=-1;
+for(let r=0;r<Math.min(G.length,25);r++){const t=G[r].map(x=>x?nz(x.w):'');if(t.some(isRo)&&t.some(isNa)){hs=r;break}}
+if(hs<0)for(let r=0;r<Math.min(G.length,25);r++){const ne=G[r].filter(Boolean);if(ne.length>1&&ne.filter(isN).length/ne.length<.5){hs=r;break}}
+if(hs<0)hs=0;const id=[];G[hs].forEach((x,c)=>{if(x){const t=nz(x.w);if(isRo(t)||isNa(t))id.push(c)}});let hn=1;
+while(hn<5&&hs+hn<G.length){const R=G[hs+hn],ne=R.filter(Boolean);if(!ne.length)break;
+const vm=c=>mg.some(m=>m.s.r-r0<=hs&&m.e.r-r0>=hs+hn&&m.s.c-g.c0<=c&&m.e.c-g.c0>=c);
+if(ne.filter(isN).length/ne.length<=.34&&(id.length?id.every(c=>!R[c]||vm(c)):true))hn++;else break}
+return{hs,hn}}
+function build(g,hs,hn){const{G,mg,r0,c0}=g,W=Math.max(1,...G.map(r=>r.length)),H=[];
+for(let k=0;k<hn;k++)H.push(Array.from({length:W},(_,c)=>(G[hs+k]&&G[hs+k][c])?G[hs+k][c].w:''));
+mg.forEach(m=>{const t=(G[m.s.r-r0]||[])[m.s.c-c0];if(!t)return;for(let r=Math.max(m.s.r-r0,hs);r<=Math.min(m.e.r-r0,hs+hn-1);r++)for(let c=Math.max(m.s.c-c0,0);c<=Math.min(m.e.c-c0,W-1);c++)H[r-hs][c]=t.w});
+for(let k=0;k<hn-1;k++)for(let c=1;c<W;c++)if(!H[k][c]&&H[k][c-1]&&H[k+1][c]&&H[k+1][c-1])H[k][c]=H[k][c-1];
+const cs=[];for(let c=0;c<W;c++){const p=[];H.forEach(h=>{if(h[c]&&p[p.length-1]!==h[c])p.push(h[c])});let main=p[0]||'',sub=p.slice(1).join(' ');if(!main&&sub){main=sub;sub=''}
+const has=G.slice(hs+hn).some(r=>r[c]);if(!main&&!sub&&!has)continue;const L=letter(c0+c);cs.push({i:c,main,sub,L,lab:(main||sub)?main+(sub?' › '+sub:''):'Column '+L,map:'',st:'none'})}
+const rows=[];G.slice(hs+hn).forEach((r,q)=>{if(!r.some(Boolean))return;const c={};cs.forEach(x=>{c[x.i]=r[x.i]||null});rows.push({n:r0+hs+hn+q+1,c})});return{cs,rows}}
+/* automatic matching: Main + Sub hierarchy, locked columns are skipped */
+function auto(cs,D){const used=new Set(),cnt={};cs.forEach(c=>{const k=nz(c.main);cnt[k]=(cnt[k]||0)+1});
+const ok=d=>d.lock||!used.has(d.k),sm=(d,U,syn)=>nz(d.sn)===U||(syn&&(d.sy||[]).includes(U));
+cs.forEach(c=>{c.map='';c.st='none';c.man=0;const M=nz(c.main),U=nz(c.sub),F=nz(c.lab.replace('›',' '));
+const take=d=>{if(d.lock){c.map='skip';c.st='calc'}else{used.add(d.k);c.map=d.k;c.st='auto'}};
+if(/^(gt|total d|totald|grand total)$/.test(F)||(!U&&/^(gt|total d)$/.test(M))){c.map='skip';c.st='calc';return}
+const subj=D.filter(d=>d.mn&&nz(d.mn)===M&&ok(d));let h=null;
+if(U)h=subj.find(d=>sm(d,U,0))||subj.find(d=>sm(d,U,1));
+if(!h&&cnt[M]===1){const ed=D.filter(d=>d.mn&&nz(d.mn)===M&&!d.lock);if(ed.length===1&&ed[0].one&&ok(ed[0]))h=ed[0]}
+if(!h&&F)h=D.filter(d=>d.mn&&ok(d)&&F.startsWith(nz(d.mn)+' ')).find(d=>{const r=F.slice(nz(d.mn).length+1);return sm(d,r,1)});
+if(!h&&!U&&cnt[M]===1){const ed=D.filter(d=>d.mn&&nz(d.mn)===M&&!d.lock&&d.one&&ok(d));if(ed.length===1)h=ed[0]}
+if(h)return take(h);
+if((!U&&isRo(M))||(U&&isRo(U)&&!subj.length)||isRo(F))return ok(D[0])&&take(D[0]);
+if((!U&&isNa(M))||(U&&isNa(U)&&!subj.length)||isNa(F))return ok(D[1])&&take(D[1])})}
+/* values */
+function val(d,cell,X){const raw=cell.v,s=String(raw).trim();
+if(d.t==='id')return{v:d.k==='roll'&&cell.t==='n'?String(+raw):cell.w};
+if(d.t==='text')return{v:cell.w};
+const ab=/^[-–—]$/.test(s)||(X.ab&&/^(ab|abs|absent)\.?$/i.test(s));if(ab)return{v:'-'};
+const n=cell.t==='n'?+raw:/^-?\d+(\.\d+)?$/.test(s)?+s:NaN;if(!isFinite(n))return{e:'Not a valid number'+(d.t==='num'?'':' (use “-” for absent)')};
+if(d.t==='num')return{v:String(+n.toFixed(6))};
+const mx=d.t==='wr'?d.b.mw:d.b.mp;if(n<0)return{e:'Marks cannot be negative'};if(n>mx)return{e:'Exceeds maximum marks ('+mx+')'};
+if(!S.decimals&&!Number.isInteger(n))return{e:'Decimal marks are turned off'};return{v:String(+n.toFixed(6))}}
+const getO=(s,d)=>d.k==='roll'?s.roll:d.k==='name'?s.name:d.t==='wr'||d.t==='pr'?((s.m||{})[d.b.id]||{})[d.t]:(s.c||{})[d.u.id];
+function setV(s,d,v){if(d.k==='roll'||d.k==='name')s[d.k]=v;else if(d.t==='wr'||d.t==='pr'){s.m=s.m||{};const m=s.m[d.b.id]=s.m[d.b.id]||{wr:'',pr:''};m[d.t]=v}else{s.c=s.c||{};s.c[d.u.id]=v}}
+/* import plan (pure: never touches S) */
+function plan(){const X=MI.st,B=Object.fromEntries(X.D.map(d=>[d.k,d])),eff={};
+X.cs.forEach(c=>{const d=B[c.map];if(d&&!d.lock)(eff[d.k]=eff[d.k]||[]).push(c)});
+const pick=(r,k)=>{const a=eff[k];if(!a)return null;for(let i=a.length-1;i>=0;i--)if(r.c[a[i].i])return{cell:r.c[a[i].i],col:a[i]};return{cell:null,col:a[a.length-1]}};
+const rep=X.mode==='replace',nk=(v,r)=>{let s=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');if(r&&/^\d+(\.0+)?$/.test(s))s=String(+s);return s};
+const K=(ro,na)=>X.key==='roll'?nk(ro,1):X.key==='name'?nk(na):nk(ro,1)+'|'+nk(na);
+const P={matched:[],fresh:[],amb:[],dupx:[],blank:[],errs:[],clr:[],cells:0,over:0,same:0,cols:{},nokey:!(X.key==='roll'?eff.roll:X.key==='name'?eff.name:eff.roll&&eff.name),seen:new Set(),hit:new Set(),eff};
+if(P.nokey)return P;const ix=new Map();S.students.forEach(s=>{const k=K(s.roll,s.name);if(k&&k!=='|')(ix.get(k)||ix.set(k,[]).get(k)).push(s)});
+const cnt=(d,o)=>{const c=P.cols[d.k]=P.cols[d.k]||{d,n:0,o:0};c.n++;if(o)c.o++};
+X.rows.forEach(r=>{const a=pick(r,'roll'),b=pick(r,'name'),ro=a&&a.cell?val(B.roll,a.cell,X).v:'',na=b&&b.cell?val(B.name,b.cell,X).v:'',k=K(ro,na);
+if(!k||k==='|'){P.blank.push(r.n);return}if(P.seen.has(k)){P.dupx.push({n:r.n,ro,na});return}P.seen.add(k);
+const ms=ix.get(k)||[];if(ms.length>1){P.amb.push({n:r.n,ro,na});return}const s=ms[0],ops=[],who=(ro+' '+na).trim();
+Object.keys(eff).forEach(key=>{const d=B[key];if(s&&((d.k==='roll'&&X.key!=='name')||(d.k==='name'&&X.key!=='roll')))return;const p=pick(r,key);
+if(!p.cell){if(rep&&s&&String(getO(s,d)??'')!==''){ops.push({d,v:'',ow:1});P.cells++;P.over++;cnt(d,1)}return}
+const v=val(d,p.cell,X);if(v.e){P.errs.push({n:r.n,who,src:p.col.lab,dest:d.l,val:p.cell.w,why:v.e});return}
+if(s){const o=getO(s,d);if(o===v.v){P.same++;return}const ow=o!=null&&String(o)!=='';ops.push({d,v:v.v,ow});P.cells++;if(ow)P.over++;cnt(d,ow)}else{ops.push({d,v:v.v,ow:0});P.cells++;cnt(d,0)}});
+if(s){P.hit.add(s.id);P.matched.push({n:r.n,s,ops})}else P.fresh.push({n:r.n,ro,na,ops})});
+if(rep&&X.clr)S.students.forEach(s=>{if(P.hit.has(s.id))return;const ops=[];Object.keys(eff).forEach(key=>{const d=B[key];if(d.t==='id')return;if(String(getO(s,d)??'')!==''){ops.push({d,v:'',ow:1});P.over++;cnt(d,1)}});if(ops.length)P.clr.push({s,ops})});
+return P}
+/* apply on a copy; S is only replaced when everything succeeded */
+function doImport(){const X=MI.st,P=plan(),snap=JSON.stringify({students:S.students});
+try{const st=JSON.parse(JSON.stringify(S.students)),by=new Map(st.map(s=>[s.id,s]));
+P.matched.forEach(m=>m.ops.forEach(o=>setV(by.get(m.s.id),o.d,o.v)));P.clr.forEach(m=>m.ops.forEach(o=>setV(by.get(m.s.id),o.d,o.v)));
+let add=0;if(X.mode==='append'&&X.addNew)P.fresh.forEach(f=>{const s={id:uid(),roll:f.ro,name:f.na,m:{},c:{}};f.ops.forEach(o=>setV(s,o.d,o.v));st.push(s);add++});
+S.students=st;MI.undo=snap;MI.st=null;save();closeM();render();toast(`Imported ${P.cells} value${P.cells===1?'':'s'}`+(add?` · ${add} student${add===1?'':'s'} added`:''))}
+catch(e){toast('Import failed. No changes were made.')}}
+/* ---- UI ---- */
+function wide(h){const o=$('#modal .md'),sc=o?o.scrollTop:0;modal(h);const m=$('#modal .md');m.classList.add('wide');m.scrollTop=sc}
+const bdg=c=>c.map==='skip'?(c.st==='calc'?['calc','Calculated column – skipped']:['sk','Skipped']):!c.map?['no','Not assigned']:c.man?['man','Manually mapped']:['ok','Auto-matched'];
+const dupL=()=>{const X=MI.st,m={};X.cs.forEach(c=>{if(c.map&&c.map!=='skip')(m[c.map]=m[c.map]||[]).push(c)});return Object.entries(m).filter(([k,a])=>a.length>1&&!X.D.find(d=>d.k===k).lock)};
+function stat(){const X=MI.st,d=dupL(),e=$('#mistat');if(!e)return;e.innerHTML=(d.length?`<p class=warn>⚠ Same destination chosen for several Excel columns: ${d.map(([k,a])=>E(X.D.find(x=>x.k===k).l)+' ← '+a.map(c=>E(c.lab)).join(' + ')).join('; ')}. You will be asked to confirm.</p>`:'')+(X.D.every(x=>1)?'':'')}
+function analyse(si,o){const X=MI.st;X.sheet=X.sheets[si];const ws=X.wb.Sheets[X.sheet];if(!ws||!ws['!ref']){X.cs=[];X.rows=[];X.g=null;X.hs=0;X.hn=1;return}
+X.g=grid(ws);const d=detect(X.g);X.hs=o&&o.hs!=null?o.hs:d.hs;X.hn=o&&o.hn!=null?o.hn:d.hn;const b=build(X.g,X.hs,X.hn);X.cs=b.cs;X.rows=b.rows;auto(X.cs,X.D);
+const has=k=>X.cs.some(c=>c.map===k);X.key=has('roll')?'roll':has('name')?'name':'roll'}
+function drawMap(){const X=MI.st;X.step='map';const grp=[];X.cs.forEach(c=>{const l=grp[grp.length-1];if(l&&nz(l.m)===nz(c.main)&&c.main)l.s.push(c.sub||'—');else grp.push({m:c.main||c.lab,s:c.sub?[c.sub]:[]})});
+const G=[...new Set(X.D.filter(d=>!d.lock).map(d=>d.g))];
+const opt=c=>`<option value="">— Not assigned —</option><option value="skip" ${c.map==='skip'?'selected':''}>Skip this Excel column</option>`+[...new Set(X.D.filter(d=>!d.lock).map(d=>d.g+'\u0000'))].map(g=>{g=g.replace('\u0000','');return`<optgroup label="${E(g)}">${X.D.filter(d=>!d.lock&&d.g===g).map(d=>`<option value="${E(d.k)}" ${c.map===d.k?'selected':''}>${E(d.l)}</option>`).join('')}</optgroup>`}).join('');
+wide(`<h3>Import Excel Data into Main Sheet</h3><p class=mut><b>${E(X.f)}</b> · worksheets: ${X.sheets.map(E).join(', ')}</p>
+<div class=row><label>Worksheet<select data-mi=sheet>${X.sheets.map(n=>`<option ${n===X.sheet?'selected':''}>${E(n)}</option>`).join('')}</select></label><label>Headings start at row<input type=number min=1 data-mi=hs value="${X.g?X.g.r0+X.hs+1:1}"></label><label>Heading rows<input type=number min=1 max=5 data-mi=hn value="${X.hn}"></label></div>
+<details><summary>Detected Main Columns and Sub-Columns (${X.cs.length} columns, ${X.rows.length} data rows)</summary><div class=mut>${grp.map(g=>`<div><b>${E(g.m)}</b>${g.s.length?': '+g.s.map(E).join(', '):''}</div>`).join('')||'Nothing detected. Adjust the heading row numbers.'}</div></details>
+<label style="margin:8px 0">Match students by<select data-mi=key><option value=roll ${X.key==='roll'?'selected':''}>ROLL NO</option><option value=name ${X.key==='name'?'selected':''}>NAME</option><option value=both ${X.key==='both'?'selected':''}>ROLL NO + NAME</option></select></label>
+<p class=mut>Total, Gr, Total D, GT and calculated/grade custom columns are never imported; they recalculate automatically.</p><div id=mistat></div>
+<div>${X.cs.map(c=>{const[b,t]=bdg(c);return`<div class=mr><div><b>${E(c.main||c.lab)}</b>${c.sub?' › '+E(c.sub):''} <span class=mut>col ${c.L}</span><br><span class="bd ${b}" id=mb${c.i}>${t}</span></div><select data-mi=map data-c=${c.i}>${opt(c)}</select></div>`}).join('')||'<p class=warn>No table was found in this worksheet.</p>'}</div>
+<div class=row><button class=b data-a=close>Cancel</button><button class="b p" data-a=mi-prev>Preview import</button></div>`);stat()}
+function drawDup(){const X=MI.st,d=dupL();wide(`<h3>Same destination used more than once</h3><p>${d.map(([k,a])=>`<b>${E(X.D.find(x=>x.k===k).l)}</b> ← ${a.map(c=>E(c.lab)).join(' + ')}`).join('<br>')}</p><p class=warn>For each student, the right-most of these Excel columns that has a value will overwrite the others.</p><div class=row><button class=b data-a=mi-back>Back to Column Mapping</button><button class="b p" data-a=mi-dupok>Continue anyway</button></div>`)}
+function drawPrev(){const X=MI.st;X.step='prev';const P=plan(),rd=([v,t,s])=>`<label class=i style="align-items:flex-start"><input type=radio name=mimode data-mi=mode value=${v} ${X.mode===v?'checked':''}><span><b>${t}</b><br><span class=mut>${s}</span></span></label>`;
+const cl=(f)=>X.cs.filter(f).map(c=>E(c.lab)).join('; ')||'none',ok=X.cs.filter(c=>c.map&&c.map!=='skip'),errs=P.errs;
+wide(`<h3>Import preview</h3><p class=mut><b>${E(X.f)}</b> · worksheet “${E(X.sheet)}” · matching by ${X.key==='roll'?'ROLL NO':X.key==='name'?'NAME':'ROLL NO + NAME'}</p>
+<div class=card>${[['update','Update Existing Students','Import mapped values into matched students. Blank Excel cells never erase existing data.'],['append','Append New Students','Update matched students and optionally add Excel students that are not in the Main Sheet.'],['replace','Replace Selected Column Data','Replace values only in the mapped columns; blank Excel cells clear them. Other columns and students stay untouched.']].map(rd).join('')}
+${X.mode==='append'?`<label class=i><input type=checkbox data-mi=add ${X.addNew?'checked':''}> Add unmatched students</label>`:''}${X.mode==='replace'?`<label class=i><input type=checkbox data-mi=clr ${X.clr?'checked':''}> Also clear these columns for students missing from the Excel file</label>`:''}
+<label class=i><input type=checkbox data-mi=ab ${X.ab?'checked':''}> Treat AB / Ab / ABS / Absent as “-”</label></div>
+${P.nokey?'<p class=warn>Map the matching column (ROLL NO and/or NAME) first. Use “Back to Column Mapping”.</p>':`<ul>
+<li>Columns: <b>${ok.filter(c=>!c.man).length}</b> auto-matched, <b>${ok.filter(c=>c.man).length}</b> manual</li>
+<li>Skipped calculated columns: ${cl(c=>c.st==='calc'&&c.map==='skip')}</li><li>Unmapped / skipped by you: ${cl(c=>c.st!=='calc'&&(!c.map||c.map==='skip'))}</li>
+<li>Students: <b>${P.matched.length}</b> matched · <b class=${P.fresh.length?'warn':''}>${P.fresh.length}</b> not found${X.mode==='append'&&X.addNew?' (will be added)':' (will not be added)'}${P.dupx.length?` · <span class=warn>${P.dupx.length} duplicate in Excel (skipped)</span>`:''}${P.amb.length?` · <span class=warn>${P.amb.length} ambiguous in app (skipped)</span>`:''}${P.blank.length?` · ${P.blank.length} without ${X.key==='name'?'name':'roll no'} (skipped)`:''}</li>
+<li>Cells to import: <b>${P.cells}</b> (${P.over} overwrite existing values${P.clr.length?`, incl. ${P.clr.reduce((a,m)=>a+m.ops.length,0)} cleared for absent students`:''}; ${P.same} unchanged)</li>
+<li>Invalid values: <b class=${errs.length?'warn':''}>${errs.length}</b> (these cells are not imported)</li></ul>
+${P.fresh.length?`<details><summary>Students not found (${P.fresh.length})</summary><div class=mut>${P.fresh.slice(0,40).map(f=>`Row ${f.n}: ${E((f.ro+' '+f.na).trim())}`).join('<br>')}</div></details>`:''}
+${P.dupx.length||P.amb.length?`<details><summary>Duplicate Roll No / Name</summary><div class=mut>${[...P.dupx.map(f=>`Row ${f.n}: ${E((f.ro+' '+f.na).trim())} – repeated in Excel`),...P.amb.map(f=>`Row ${f.n}: ${E((f.ro+' '+f.na).trim())} – several app students match`)].slice(0,40).join('<br>')}</div></details>`:''}
+${errs.length?`<details open><summary class=warn>Validation report (${errs.length})</summary><div class=mut style="max-height:200px;overflow:auto">${errs.slice(0,100).map(e=>`Row ${e.n} · ${E(e.who)||'—'} · ${E(e.src)} → ${E(e.dest)}: “${E(e.val)}” – ${E(e.why)}`).join('<br>')}${errs.length>100?'<br>…':''}</div></details>`:''}`}
+<div class=row><button class=b data-a=close>Cancel</button><button class=b data-a=mi-back>Back to Column Mapping</button><button class="b p" data-a=mi-go ${P.nokey||(!P.cells&&!(X.mode==='append'&&X.addNew&&P.fresh.length))?'disabled':''}>Import Data into Main Sheet</button></div>`)}
+function drawSure(){const X=MI.st,P=plan();wide(`<h3>Confirm import</h3><p>These columns will change:</p><ul>${Object.values(P.cols).map(c=>`<li>${E(c.d.l)}: ${c.n} value${c.n===1?'':'s'}${c.o?` (<b class=warn>${c.o} existing overwritten</b>)`:''}</li>`).join('')}</ul>${X.mode==='append'&&X.addNew&&P.fresh.length?`<p>${P.fresh.length} new student(s) will be added.</p>`:''}${P.errs.length?`<p class=warn>${P.errs.length} invalid value(s) will be skipped.</p>`:''}<p class=mut>Nothing else is changed. You can undo this import until you reload the page.</p><div class=row><button class=b data-a=close>Cancel</button><button class=b data-a=mi-prev2>Back to preview</button><button class="b p" data-a=mi-do>Confirm import</button></div>`)}
+async function open(f){if(typeof XLSX==='undefined')return toast('Excel reader could not load. Check your connection.');if(!/\.xlsx?$/i.test(f.name))return toast('Please choose an .xlsx or .xls file.');if(f.size>25e6)return toast('That file is too large (25 MB limit).');
+toast('Reading Excel…');await new Promise(r=>setTimeout(r,40));let wb;try{wb=XLSX.read(await f.arrayBuffer(),{type:'array'})}catch(e){return toast('This file could not be read as an Excel workbook.')}
+if(!wb||!wb.SheetNames.length)return toast('The workbook has no worksheets.');
+MI.st={f:f.name,wb,sheets:wb.SheetNames,D:dests(),mode:'update',addNew:0,ab:1,clr:0,key:'roll'};let si=wb.SheetNames.findIndex(n=>wb.Sheets[n]&&wb.Sheets[n]['!ref']);if(si<0)return toast('All worksheets are empty.');
+try{analyse(si);drawMap()}catch(e){MI.st=null;toast('The worksheet structure could not be analysed.')}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^=mi-]');if(!el||el.disabled)return;const a=el.dataset.a,X=MI.st;
+if(a==='mi-pick'){$('#mxf').click();return}
+if(a==='mi-undo'){if(!MI.undo)return;ask('Restore the student data from before the last Excel import?',()=>{S.students=JSON.parse(MI.undo).students;MI.undo=null;save();render();toast('Excel import undone')},'Undo');return}
+if(!X)return;
+if(a==='mi-back')drawMap();
+if(a==='mi-prev'||a==='mi-prev2'){if(a==='mi-prev'&&dupL().length&&!X.dupOK)drawDup();else drawPrev()}
+if(a==='mi-dupok'){X.dupOK=1;drawPrev()}
+if(a==='mi-go'){const P=plan();if(X.mode==='replace'||P.over||P.errs.length||(X.mode==='append'&&X.addNew&&P.fresh.length))drawSure();else doImport()}
+if(a==='mi-do')doImport()});
+document.addEventListener('change',e=>{const el=e.target;if(el.id==='mxf'){const f=el.files[0];el.value='';if(f)open(f);return}
+const k=el.dataset.mi;if(!k||!MI.st)return;const X=MI.st;
+if(k==='map'){const c=X.cs.find(x=>x.i===+el.dataset.c);c.map=el.value;c.man=1;X.dupOK=0;const[b,t]=bdg(c),s=$('#mb'+c.i);if(s){s.className='bd '+b;s.textContent=t}stat();return}
+if(k==='sheet'){analyse(X.sheets.indexOf(el.value));X.dupOK=0;drawMap();return}
+if(k==='hs'||k==='hn'){const hs=k==='hs'?Math.max(0,(+el.value||1)-1-X.g.r0):X.hs,hn=k==='hn'?Math.min(5,Math.max(1,+el.value||1)):X.hn;analyse(X.sheets.indexOf(X.sheet),{hs,hn});X.dupOK=0;drawMap();return}
+if(k==='key'){X.key=el.value;return}
+if(k==='mode'){X.mode=el.value;X.addNew=el.value==='append'?1:0;if(el.value!=='replace')X.clr=0}if(k==='add')X.addNew=el.checked?1:0;if(k==='clr')X.clr=el.checked?1:0;if(k==='ab')X.ab=el.checked?1:0;drawPrev()});
+/* entry points on the Sheet and Students tabs */
+const fi=document.createElement('input');fi.type='file';fi.id='mxf';fi.hidden=true;fi.accept='.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';document.body.append(fi);
+const card=()=>`<div class=card><h2>Import Excel Data into Main Sheet</h2><p class=mut>Fill WR, PR and custom columns from an .xlsx/.xls file. Columns are matched by Main Column + Sub-Column; Total, Gr, Total D and GT recalculate automatically.</p><div class=row><button class="b p" data-a=mi-pick>Import Excel Data into Main Sheet</button>${MI.undo?'<button class=b data-a=mi-undo>Undo last Excel import</button>':''}</div></div>`;
+const sh=T.sheet,st=T.stu;T.sheet=()=>{const h=sh(),i=h.indexOf('<div class=tw>');return i<0?card()+h:h.slice(0,i)+card()+h.slice(i)};T.stu=()=>card()+st();
+render()})();
+</script>
+<script>
+/* ===== Result column: range formatting + range fill (add-on) ===== */
+function rfOf(n){const m=(S.rf||[]).filter(r=>n>=r.a&&n<=r.z);return m.length?Object.assign({},...m):null}
+function rfCss(o){return o?`;${o.fs?`font-size:${o.fs}pt;`:''}color:${o.c};font-weight:${o.b?'bold':'normal'};font-style:${o.i?'italic':'normal'};text-align:${o.al}`:''}
+(()=>{
+const F={a:1,z:1,w:'',rg:'',fs:null,c:null,b:null,i:null,al:null},E=esc;
+const dflt=()=>{const c=S.bld.cf[2];return{fs:F.fs??S.bld.fs,c:F.c??c.c,b:F.b??c.b,i:F.i??c.i,al:F.al??c.al}};
+const rd=()=>{const g=k=>document.querySelector(`[data-rf=${k}]`);const o={};['a','z','fs'].forEach(k=>{const e=g(k);if(e)o[k]=+e.value});['c','al','w','rg'].forEach(k=>{const e=g(k);if(e)o[k]=e.value});['b','i'].forEach(k=>{const e=g(k);if(e)o[k]=e.checked?1:0});Object.assign(F,o);return F};
+const ranges=n=>{if(!n){toast('No eligible students yet.');return null}const t=String(F.rg||'').trim().replace(/\s*[-–]\s*/g,'-'),o=[];
+if(t){for(const p of t.split(/[,;\s]+/).filter(Boolean)){const m=p.match(/^(\d+)(?:-(\d+))?$/);if(!m){toast('Cannot read “'+p+'”. Use a format like 1-3, 7, 10-12.');return null}let a=+m[1],z=m[2]?+m[2]:a;if(a>z)[a,z]=[z,a];if(a<1||a>n){toast('SL No '+p+' is outside 1–'+n+'.');return null}o.push({a,z:Math.min(z,n)})}}
+else{const a=Math.floor(Math.min(F.a,F.z)),z=Math.floor(Math.max(F.a,F.z));if(!(a>=1)||!isFinite(z)||a>n){toast('Enter a valid SL No range between 1 and '+n+'.');return null}o.push({a,z:Math.min(z,n)})}
+return o};
+const card=out=>{const d=dflt(),n=out.length;return`<div class=card style="background:#fafbfd"><h2>Format or fill the Result column by SL No range</h2><p class=mut>Choose a range of SL No (1–${n}); formatting and fill apply only to those rows. You can still edit any cell by hand.</p>
+<div class=row><label>From SL No<input type=number min=1 max=${n} data-rf=a value="${F.a}"></label><label>To SL No<input type=number min=1 max=${n} data-rf=z value="${F.z}"></label></div>
+<div class=row><label style="flex:1;min-width:160px">Or several ranges at once<input type=text data-rf=rg value="${E(F.rg)}" placeholder="e.g. 1-3, 7, 10-12"></label></div><p class=mut style="margin:0">When this box is filled it is used instead of From / To.</p>
+<div class=row><label>Size (pt)<input type=number min=6 data-rf=fs value="${d.fs}"></label><label>Colour<input type=color data-rf=c value="${d.c}"></label><label>Align<select data-rf=al>${[['left','Left'],['center','Center'],['right','Right']].map(([v,l])=>`<option value=${v} ${v===d.al?'selected':''}>${l}</option>`).join('')}</select></label><label class=i><input type=checkbox data-rf=b ${d.b?'checked':''}> Bold</label><label class=i><input type=checkbox data-rf=i ${d.i?'checked':''}> Italic</label></div>
+<div class=row><button class="b p" data-a=rf-fmt>Apply format to range</button></div>
+<div class=row><label style="flex:1;min-width:120px">Fill word<input type=text data-rf=w value="${E(F.w)}" placeholder="e.g. P"></label><button class="b p" data-a=rf-fill>Fill range with word</button></div>
+${(S.rf||[]).length?`<p class=mut style="margin:8px 0 2px"><b>Applied formats</b></p>${S.rf.map((r,k)=>`<div class=row><span>SL ${r.a}–${r.z}: ${r.fs}pt, <span style="color:${r.c}">■</span> ${r.c}, ${r.al}${r.b?', bold':''}${r.i?', italic':''}</span><button class="b d" data-a=rf-del data-i=${k}>✕</button></div>`).join('')}<div class=row><button class=b data-a=rf-clr>Remove all range formats</button></div>`:''}</div>`};
+const rs=T.res;T.res=()=>{const h=rs(),mk='<div class=row><p class=mut>Ranked by',i=h.indexOf(mk),{out}=elig(),c=card(out);return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
+document.addEventListener('change',e=>{if(e.target.dataset.rf)rd()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a^=rf-]');if(!el)return;const a=el.dataset.a,{out}=elig();
+if(a==='rf-del'){S.rf.splice(+el.dataset.i,1);save();render();return}
+if(a==='rf-clr'){S.rf=[];save();render();return}
+rd();const RG=ranges(out.length);if(!RG)return;const lab=RG.map(r=>r.a===r.z?r.a:r.a+'–'+r.z).join(', ');
+if(a==='rf-fmt'){const fs=+F.fs;if(!(fs>=1))return toast('Enter a font size.');S.rf=S.rf||[];const d=dflt();RG.forEach(r=>S.rf.push({a:r.a,z:r.z,fs,c:F.c||d.c,b:d.b?1:0,i:d.i?1:0,al:F.al||d.al}));save();render();toast(`Format applied to SL ${lab}`)}
+if(a==='rf-fill'){const w=F.w.trim();if(!w)return toast('Type the word to fill first.');const ids=[...new Set(RG.flatMap(r=>out.slice(r.a-1,r.z).map(o=>o.s.id)))],n=ids.filter(id=>(S.results[id]||'')!==''&&S.results[id]!==w).length,go=()=>{ids.forEach(id=>S.results[id]=w);save();render();toast(`SL ${lab} filled with “${w}”`)};n?ask(`Replace ${n} existing Result value${n===1?'':'s'} in SL ${lab} with “${E(w)}”?`,go,'Fill'):go()}});
+})();
+render();</script></body>
